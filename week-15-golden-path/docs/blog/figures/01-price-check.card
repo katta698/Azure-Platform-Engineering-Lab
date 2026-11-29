@@ -1,0 +1,34 @@
+title: Every meter this week can bill on, before anything was deployed
+subtitle: week-15 — one flat daily charge, and two ways to turn a free environment into a $72/month one
+width: 1060
+---
+$ python scripts/price_check.py week-15-golden-path
+Meters that can bill, region southcentralus
+==================================================================
+
+  FLAT RECURRING METERS -- bill while the thing exists (266)
+  --------------------------------------------------------------
+    ack 84640.00000 1/Day      Commitment Tier Capacity Reservation Azure Monitor
+    ack    5.28910 1 Hour     Dedicated GPU Usage                  Azure Container Apps
+    ack    1.66660 1/Day      Premium Registry Unit                Container Registry
+    ack    0.66660 1/Day      Standard Registry Unit               Container Registry
+    ack    0.16660 1/Day      Basic Registry Unit                  Container Registry
+    ack    0.10000 1 Hour     Environment Management Hour          Azure Container Apps
+    ack    0.10000 1 Hour     Dedicated Plan Management            Azure Container Apps
+    ack    0.10000 1 Hour     Environment Private Endpoint         Azure Container Apps
+    ...
+
+  OK -- every flat recurring meter is acknowledged in meters.json.
+
+  This says what CAN be billed. It is not an estimate, and it is not the
+  cost of the week. Read that from the invoice after teardown.
+
+# Basic Registry Unit at 0.16660/day is the whole standing cost, and it
+# bills because the registry EXISTS -- not because an image is pushed or
+# pulled. The Grafana shape.
+#
+# The three 0.10/hour lines are the trap. Container Apps on Consumption is
+# free at this size, but a DEDICATED workload profile costs $72/month -- and
+# Microsoft's billing page says a private endpoint on the environment
+# attracts that same charge REGARDLESS of plan. Keeping this environment
+# public is a costed decision, not a simplification.

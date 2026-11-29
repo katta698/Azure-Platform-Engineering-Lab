@@ -1,0 +1,27 @@
+title: What was pushed is what is running
+subtitle: week-15 — the commit, the image and the served page are the same thing
+width: 1060
+---
+# The pipeline built and pushed this, from commit cfd4260:
+$ az containerapp show -g rg-goldenpath-lab-dev-scus-001 \
+    -n ca-orders-wk15-dev-scus-001 --query "properties.template.containers[0].image"
+"acrwk15devscus001.azurecr.io/orders:cfd4260"
+
+$ az acr repository show -n acrwk15devscus001 --image orders:cfd4260 --query digest
+"sha256:4b1df77bf8208009989abe314fb7e1acb91ce6158134030b1bb3e2c75d8a6ffe"
+
+$ curl -s https://ca-orders-wk15-dev-scus-001.<env>.southcentralus.azurecontainerapps.io/
+<!doctype html><title>orders</title><h1>orders service</h1><p>build: cfd4260</p>
+
+# The page names the commit it was built from, so "code to running" is
+# literal rather than asserted: the SHA pushed, the tag in the registry and
+# the text served are one chain.
+
+# And it pulls that image as itself -- no username, no password reference:
+$ az containerapp show ... --query "properties.configuration.registries[0]"
+{
+  "identity": ".../userAssignedIdentities/id-app-wk15-dev-scus-001",
+  "passwordSecretRef": "",
+  "server": "acrwk15devscus001.azurecr.io",
+  "username": ""
+}

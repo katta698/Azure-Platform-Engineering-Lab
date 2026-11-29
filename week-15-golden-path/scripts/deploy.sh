@@ -60,21 +60,27 @@ SUB_ID=$(az account show --query id -o tsv | tr -d '\r')
 APP_URL=$(terraform output -raw app_url)
 
 echo
-echo "== the federated credential subject, read from GitHub rather than assumed"
-# Week 07 lost an afternoon to AADSTS700213 here. GitHub defaults to
-# IMMUTABLE subject claims: the subject carries numeric owner and repo IDs,
-# not the documented repo:owner/name form, so a credential built from the
-# docs applies cleanly and then fails at LOGIN.
-PREFIX=$(gh api "repos/$REPO/actions/oidc/customization/sub" \
-           --jq '.include_claim_keys // empty' 2>/dev/null | tr -d '\r')
-if [ -n "$PREFIX" ]; then
-  echo "  repo uses a CUSTOM sub claim: $PREFIX"
-  echo "  the credential in Terraform assumes the default form and will not match."
-  echo "  Fix the subject before expecting the workflow to log in."
-else
-  echo "  repo uses the default sub claim, so the subject Terraform wrote applies:"
-  echo "    repo:$REPO:ref:refs/heads/$BRANCH"
+echo "== the federated credential subject, BUILT from GitHub's own IDs"
+# Not inferred. GitHub defaults to IMMUTABLE subject claims, so the subject
+# carries numeric owner and repo IDs rather than the documented
+# repo:owner/name form. An earlier version of this block asked whether a
+# CUSTOM claim was configured, found none, and announced that the documented
+# form applied -- which is how week 15's first run died with AADSTS700213.
+OWNER="${REPO%%/*}"; NAME="${REPO##*/}"
+OWNER_ID=$(gh api "users/$OWNER" --jq .id 2>/dev/null | tr -d "\r")
+REPO_ID=$(gh api "repos/$REPO" --jq .id 2>/dev/null | tr -d "\r")
+if [ -z "$OWNER_ID" ] || [ -z "$REPO_ID" ]; then
+  echo "  could not read the owner/repo IDs from GitHub. Not guessing a subject."
+  exit 1
 fi
+SUBJECT="repo:$OWNER@$OWNER_ID/$NAME@$REPO_ID:ref:refs/heads/$BRANCH"
+echo "  $SUBJECT"
+
+echo
+echo "== re-applying with that subject"
+rc=0
+terraform apply -input=false -auto-approve -var "federated_subject=$SUBJECT" || rc=$?
+[ $rc -eq 0 ] || { echo "APPLY FAILED ($rc)"; exit $rc; }
 
 echo
 echo "== repository variables (three, and none of them is a secret)"

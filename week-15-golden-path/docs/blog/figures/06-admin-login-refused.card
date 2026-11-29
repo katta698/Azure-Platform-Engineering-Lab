@@ -1,0 +1,19 @@
+title: The control — the other door is locked
+subtitle: week-15 — a pipeline that works proves nothing until the easy credential is gone
+width: 1060
+---
+# There is no admin password to fetch:
+$ az acr credential show -n acrwk15devscus001
+ERROR: Run 'az acr update -n acrwk15devscus001 --admin-enabled true' to
+enable admin first.
+
+# And a docker login with the admin username is refused by the registry:
+$ echo "x" | docker login acrwk15devscus001.azurecr.io -u acrwk15devscus001 --password-stdin
+Get "https://acrwk15devscus001.azurecr.io/v2/": unauthorized:
+{"errors":[{"code":"UNAUTHORIZED","message":"authentication required,
+visit https://aka.ms/acr/authorization for more information."}]}
+
+# Why this figure exists. The pipeline succeeding shows that ONE way in
+# works. It does not show the other way is shut -- and with admin enabled
+# both doors are open while the demo still looks identical. A security
+# control is only demonstrated by the refusal.

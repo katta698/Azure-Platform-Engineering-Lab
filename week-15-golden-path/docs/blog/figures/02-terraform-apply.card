@@ -1,0 +1,32 @@
+title: The apply, in two passes
+subtitle: week-15 — twelve resources, then the environment the provider refused to build first time
+width: 1040
+---
+$ terraform apply
+Plan: 12 to add, 0 to change, 0 to destroy.
+
+azuread_application.ci: Creation complete after 5s
+azuread_service_principal.ci: Creation complete after 1s
+azuread_application_federated_identity_credential.branch: Creation complete after 5s
+azurerm_resource_group.lab: Creation complete after 28s
+azurerm_container_registry.acr: Creation complete after 20s
+azurerm_log_analytics_workspace.logs: Creation complete after 20s
+azurerm_role_assignment.ci_push: Creating...
+
+  Error: `log_analytics_workspace_id` can only be set when `logs_destination`
+  is set to `log-analytics` or `""`
+
+# Nine resources existed, the environment did not. The provider refuses the
+# workspace ID on its own -- the pair has to be declared together, and the
+# default is neither. That error also settles why week 08's workspace could
+# never have been reused here: the log-analytics destination authenticates
+# with the workspace's SHARED KEY, and week 08 disabled local auth.
+
+$ terraform apply          # with logs_destination = "log-analytics"
+Plan: 3 to add, 0 to change, 0 to destroy.
+
+azurerm_container_app_environment.env: Creation complete after 2m8s
+azurerm_container_app.app: Creation complete after 18s
+azurerm_role_assignment.ci_app: Creation complete after 31s
+
+Apply complete! Resources: 3 added, 0 changed, 0 destroyed.

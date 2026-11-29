@@ -22,14 +22,21 @@ resource "azuread_service_principal" "ci" {
 # The subject is checked against GitHub's own token at login. GitHub defaults
 # to IMMUTABLE subject claims, where the subject carries numeric owner and
 # repo IDs rather than the documented `repo:owner/name` form -- week 07 lost
-# an afternoon to AADSTS700213 because of it. deploy.sh reads the repo's
-# actual sub_claim_prefix rather than assuming this string is right.
+# an afternoon to AADSTS700213 and week 15 lost a run to it.
+#
+# deploy.sh BUILDS the subject from `gh api users/<owner> .id` and
+# `gh api repos/<repo> .id` and passes it in. It does not infer: an earlier
+# version asked whether a CUSTOM sub claim was configured, found none, and
+# concluded the documented form applied. The default IS the immutable form,
+# so the absence of a customisation proved nothing.
 resource "azuread_application_federated_identity_credential" "branch" {
   application_id = azuread_application.ci.id
   display_name   = "github-${var.github_branch}"
   audiences      = ["api://AzureADTokenExchange"]
   issuer         = "https://token.actions.githubusercontent.com"
-  subject        = "repo:${var.github_repo}:ref:refs/heads/${var.github_branch}"
+  subject = var.federated_subject != "" ? var.federated_subject : (
+    "repo:${var.github_repo}:ref:refs/heads/${var.github_branch}"
+  )
 }
 
 # Push, but not pull-and-run, and not the subscription.

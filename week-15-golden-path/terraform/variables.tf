@@ -45,3 +45,26 @@ variable "daily_quota_gb" {
   default     = 0.5
   description = "Ingestion stops at the cap rather than billing past it."
 }
+
+variable "federated_subject" {
+  type    = string
+  default = ""
+
+  description = <<-EOT
+    The EXACT subject GitHub puts in its token. Left empty, Terraform falls
+    back to the documented `repo:owner/name:ref:...` form, which GitHub no
+    longer sends.
+
+    GitHub defaults to IMMUTABLE subject claims: owner and repo carry their
+    numeric IDs, so the real string is
+
+      repo:katta698@63027619/Azure-Platform-Engineering-Lab@1342954118:ref:refs/heads/main
+
+    deploy.sh builds this from `gh api users/<owner> .id` and
+    `gh api repos/<repo> .id` rather than inferring it. Week 07 lost an
+    afternoon to AADSTS700213 here, and week 15 lost a run to a pre-check
+    that asked whether a CUSTOM claim was configured -- it was not, which the
+    check read as "the documented form applies". The default is the immutable
+    form; absence of a customisation proves nothing.
+  EOT
+}
