@@ -1,0 +1,87 @@
+name: Golden path — code to running
+
+# The week's claim as a workflow: a push produces a running revision, and no
+# secret is consumed at any step.
+#
+# Three handoffs normally each carry a credential. None here does:
+#   GitHub -> Azure     a federated token, minted per run for this repo+branch
+#   GitHub -> registry  the same token, exchanged by `az acr login`
+#   app    -> registry  a managed identity, never seen by this workflow
+#
+# Everything below reads from `vars`, never `secrets`. A client ID is not a
+# credential: it grants nothing without a token Entra will only accept from
+# this repository on this branch.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'week-15-golden-path/app/**'
+      - '.github/workflows/week-15-golden-path.yml'
+  workflow_dispatch:
+
+# Without id-token: write, GitHub mints no OIDC token and the failure talks
+# about a missing token rather than about permissions -- which sends you
+# looking at Azure instead of at this block.
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  REGISTRY: acrwk15devscus001
+  IMAGE: orders
+  RESOURCE_GROUP: rg-goldenpath-lab-dev-scus-001
+  APP: ca-orders-wk15-dev-scus-001
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show that no secret is in play
+        run: |
+          echo "secrets available to this job:"
+          echo '${{ toJSON(secrets) }}' | jq 'keys' || echo "  (none)"
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Exchanges the Entra token for a registry refresh token. There is no
+      # docker login with a username and password anywhere in this file, and
+      # the admin account that would supply one is disabled on the registry.
+      - name: Log in to the registry with the same token
+        run: az acr login --name "$REGISTRY"
+
+      - name: Build and push
+        id: build
+        run: |
+          SHA="${GITHUB_SHA::7}"
+          TAG="$REGISTRY.azurecr.io/$IMAGE:$SHA"
+          docker build --build-arg GIT_SHA="$SHA" -t "$TAG" week-15-golden-path/app
+          docker push "$TAG"
+          # The digest, not the tag, is what proves the running revision is
+          # serving THIS build: a tag can be moved, a digest cannot.
+          DIGEST=$(az acr repository show --name "$REGISTRY" \
+                     --image "$IMAGE:$SHA" --query digest -o tsv)
+          echo "sha=$SHA"       >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG"       >> "$GITHUB_OUTPUT"
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy the revision
+        run: |
+          az containerapp update \
+            --name "$APP" --resource-group "$RESOURCE_GROUP" \
+            --image "${{ steps.build.outputs.tag }}" \
+            --output none
+
+      - name: Report what is running
+        run: |
+          echo "built   ${{ steps.build.outputs.tag }}"
+          echo "digest  ${{ steps.build.outputs.digest }}"
+          az containerapp show --name "$APP" --resource-group "$RESOURCE_GROUP" \
+            --query "{revision:properties.latestRevisionName, fqdn:properties.configuration.ingress.fqdn}" \
+            -o table

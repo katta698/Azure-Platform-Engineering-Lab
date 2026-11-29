@@ -87,7 +87,8 @@ FLAT_UNITS = ("1/Month", "1/Day", "1/Hour", "1 Month", "1 Day", "1 Hour")
 def _get(url, tries=5):
     """One page, retried through the API's rate limit.
 
-    Services with thousands of meters page enough times to earn an HTTP 429.
+    Services with thousands of meters page enough times to earn an HTTP 429,
+    and the API returns the occasional 504 on a large page.
     Untreated it surfaces as "could not price Virtual Machines", which reads
     as a wrong service name -- a rate limit looking exactly like a design
     mistake. The gate still refuses to certify a service it could not read;
@@ -98,7 +99,10 @@ def _get(url, tries=5):
             with urllib.request.urlopen(url, timeout=90) as r:
                 return json.load(r)
         except urllib.error.HTTPError as exc:
-            if exc.code != 429 or attempt == tries - 1:
+            # 429 is the rate limit; 5xx is the service having a moment. Both
+            # resolve themselves, and both otherwise surface as "could not
+            # price <service>", which reads as a wrong service name.
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == tries - 1:
                 raise
             time.sleep(2 ** attempt)
     raise RuntimeError("unreachable")

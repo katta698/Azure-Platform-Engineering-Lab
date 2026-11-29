@@ -1,0 +1,73 @@
+{
+  "_comment": [
+    "Produced by: python scripts/price_check.py week-15-golden-path",
+    "Written before deployment. Committed so the charges this week accepted are public.",
+    "",
+    "THE SHAPE IS THE OPPOSITE OF WEEK 14. That week's risk was a per-HOUR",
+    "compute meter with no cap, bounded only by a clock. This week's risk is a",
+    "per-DAY registry that bills for existing whether or not an image is pulled",
+    "-- the Grafana shape exactly -- and the bound is deleting it.",
+    "",
+    "Container Apps on the Consumption plan is effectively free at this size:",
+    "180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million HTTP requests are",
+    "granted per subscription per calendar month, and a revision scaled to zero",
+    "incurs no resource charge at all."
+  ],
+  "region": "southcentralus",
+  "services": [
+    "Container Registry",
+    "Azure Container Apps",
+    "Log Analytics",
+    "Azure Monitor"
+  ],
+  "acknowledged": {
+    "Basic Registry Unit": "THE ONE THIS WEEK USES. 0.16660/day, about $5/month, flat -- it bills because the registry exists, not because anything is pushed or pulled. Basic gives 10 GiB included storage, Microsoft Entra authentication and repository-scoped Entra role assignments, which is everything this week needs.",
+    "Standard Registry Unit": "NOT USED. 0.66660/day. Standard buys 100 GiB included storage and anonymous pull; this week needs neither.",
+    "Premium Registry Unit": "NOT USED. 1.66660/day, four times Basic. Premium buys private endpoints, geo-replication and content trust. Private networking on the registry belongs to week 16, not here.",
+    "Premium Registry Replication Unit": "NOT USED. 1.66660/day PER REPLICA REGION. Geo-replication is Premium-only and this week has one region.",
+    "Premium Connected registry": "NOT USED. 0.33333/day for a connected registry at an edge location. Premium-only.",
+    "Environment Management Hour": "NOT REACHED, and worth stating precisely because it is the expensive mistake available here. 0.10/hour -- $72/month -- charged for a DEDICATED workload profile. A Consumption-only environment is not charged it. Microsoft's billing page also says private endpoints and planned maintenance attract a Dedicated plan management charge REGARDLESS of plan, which is a documented cost reason to keep this environment public rather than a preference.",
+    "Dedicated Plan Management": "NOT REACHED. 0.10/hour, the same charge named differently. No dedicated workload profile is created.",
+    "Environment Planned Maintenance Hour": "NOT REACHED. 0.10/hour. Planned maintenance windows are a Dedicated plan feature.",
+    "Environment Private Endpoint": "NOT USED. 0.10/hour, $72/month. A private endpoint on the Container Apps environment would also trigger the Dedicated plan management charge above. Week 16 is the networking week.",
+    "Dedicated vCPU Usage": "NOT USED. 0.05708/hour per vCPU on a dedicated profile. This week runs Consumption, billed per vCPU-second against a monthly free grant.",
+    "Dedicated Memory Usage": "NOT USED. 0.00498/hour per GiB on a dedicated profile. Same reason.",
+    "Dedicated GPU Usage": "NOT USED. 5.28910/hour, the dearest meter this week could reach -- about $127/day. Serverless GPU is opt-in per app and this week's container is a web server.",
+    "Hybrid vCPU Usage": "NOT USED. 0.21600/hour, for Container Apps running on Arc-connected Kubernetes. No Arc cluster exists.",
+    "Dynamic Sessions": "NOT USED. 0.03000/hour per allocated session for the code-interpreter pool. No session pool is created.",
+    "Commitment Tier Capacity Reservation": "NOT USED. Azure Monitor commitment tiers start at 100 GB/day and must be chosen explicitly. The workspace here is PerGB2018 with a daily cap.",
+    "Basic Endpoint": "NOT USED. 6.00/month per monitored endpoint under Azure Monitor SCOM Managed Instance, a separate product requiring a SCOM managed instance. Same meter and price as the Grafana charge that caused this gate to exist.",
+    "Alerts System Log Monitored": "NOT USED. Log-search-alert meter for scheduledQueryRules. This week creates none.",
+    "Health System Log Monitored": "NOT USED. Same family, health signals.",
+    "Alerts Resource Monitored": "NOT USED. Metric alerts per monitored resource. None created.",
+    "Alerts Metric Monitored": "NOT USED. Per-monitored-metric alert meter. None created.",
+    "Health Metric Monitored": "NOT USED. Same family.",
+    "Alerts Dynamic Threshold": "NOT USED. Dynamic threshold alerts. None created.",
+    "Health Dynamic Threshold Signal": "NOT USED. Same family.",
+    "Health Prom Monitored Metric Monitored": "NOT USED. Managed Prometheus health metrics; week 11 built the only Azure Monitor workspace and destroyed it."
+  },
+  "acknowledged_patterns": {
+    "Azure Monitor::^(SMS|Voice Calls|Notifications|Emails)": "NOT REACHED. Per notification DELIVERED by an action group. Priced on unitOfMeasure '1', which the gate treats as flat because it cannot tell 'one month' from 'one message'. These are per-message and this week creates no action group and no receiver.",
+    "Azure Monitor::^(API Calls|Logs Processed|Standard Web Test|Observability Agent)": "NOT REACHED. Per API call, per GB processed, per web test execution and per agent credit. Same bare '1' unit, all four consumption with no standing charge."
+  },
+  "predicted_cost": {
+    "_comment": "Stated BEFORE deployment so the invoice can contradict it.",
+    "bound": "a per-DAY meter. Unlike week 14's hourly compute, a few extra hours cost pennies -- but unlike week 13's ingestion cap, nothing stops it except deleting the registry.",
+    "planned_window_hours": 4,
+    "per_day": {
+      "acr_basic_registry_unit": 0.1666,
+      "acr_storage_data_stored": "0.10/GB/month beyond 10 GiB included -- the image here is tens of megabytes, so zero",
+      "container_apps_consumption": "0.00 -- inside the 180,000 vCPU-second and 2M request monthly free grants, and scaled to zero between tests",
+      "log_analytics_ingestion": "under the 0.5 GB/day cap set in Terraform; week 13 measured 0.0053 for a comparable week"
+    },
+    "predicted_total_usd": "under 0.20 for the build day, and under 0.05 if the registry is deleted the same day",
+    "if_left_running_30_days": "5.00 for the registry alone, which is the entire point of calling it a flat meter",
+    "discipline": "the registry is the thing to destroy. Container Apps at zero replicas costs nothing, so a forgotten app is not the risk here -- a forgotten registry is."
+  },
+  "residual_risks": [
+    "ACR Basic bills per DAY, so a teardown that misses the registry costs about $5/month silently -- small enough never to be noticed on an invoice, which is worse than large enough to notice.",
+    "The free grants are per SUBSCRIPTION per CALENDAR MONTH, shared with any other Container Apps work in the same month. They are a grant, not a cap: exceeding them bills rather than stops.",
+    "An image pushed to the registry survives the container app. Storage beyond 10 GiB bills at 0.10/GB/month, and untagged manifests accumulate silently -- retention policies are Premium-only.",
+    "Adding a private endpoint to the environment would turn a free Consumption environment into a 0.10/hour one through the Dedicated plan management charge, by a route the price list does not make obvious."
+  ]
+}
