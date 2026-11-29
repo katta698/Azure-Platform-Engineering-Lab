@@ -1,0 +1,87 @@
+{
+  "title": "Week 15 — code to running, with no credential at any handoff",
+  "alt": "Architecture diagram. On the left, a GitHub Actions workflow. On the right, an Azure boundary containing Microsoft Entra ID, an Azure Container Registry on the Basic tier with its admin account disabled, and a Container Apps environment running the orders app with a user-assigned managed identity attached. The workflow authenticates to Entra with a federated OIDC token minted per run for this repository and branch, holding no stored secret. It then pushes the image it built to the registry using that same token, so no registry username or password is involved. The running container app pulls its image from the registry as its own managed identity, which holds only the AcrPull role, so the application cannot publish images. Three handoffs that normally each carry a credential carry none.",
+  "width": 960,
+  "height": 420,
+  "groups": [
+    {
+      "id": "gh",
+      "style": "logical",
+      "label": "GitHub",
+      "x": 24,
+      "y": 80,
+      "w": 230,
+      "h": 210
+    },
+    {
+      "id": "azure",
+      "style": "logical",
+      "label": "Azure",
+      "x": 300,
+      "y": 70,
+      "w": 636,
+      "h": 320
+    }
+  ],
+  "nodes": [
+    {
+      "id": "gha",
+      "label": "GitHub Actions workflow — builds and pushes",
+      "x": 139,
+      "y": 170,
+      "w": 190
+    },
+    {
+      "id": "entra",
+      "label": "Microsoft Entra ID — mints the token",
+      "x": 430,
+      "y": 140,
+      "w": 170
+    },
+    {
+      "id": "acr",
+      "icon": "container-registry.svg",
+      "label": "Container Registry — Basic, admin disabled",
+      "x": 430,
+      "y": 250,
+      "w": 190
+    },
+    {
+      "id": "app",
+      "icon": "container-app.svg",
+      "label": "orders app + user-assigned identity (AcrPull)",
+      "x": 790,
+      "y": 250,
+      "w": 180
+    }
+  ],
+  "edges": [
+    {
+      "from": "gha",
+      "to": "entra",
+      "label": "OIDC token",
+      "label_at": [
+        430,
+        106
+      ]
+    },
+    {
+      "from": "gha",
+      "to": "acr",
+      "label": "docker push",
+      "label_at": [
+        352,
+        255
+      ]
+    },
+    {
+      "from": "app",
+      "to": "acr",
+      "label": "pull as itself",
+      "label_at": [
+        668,
+        232
+      ]
+    }
+  ]
+}

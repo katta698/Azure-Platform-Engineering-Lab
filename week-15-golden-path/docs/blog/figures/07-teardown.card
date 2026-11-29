@@ -1,0 +1,35 @@
+title: Teardown, and the thing that survived the first attempt
+subtitle: week-15 — the resource group was empty while an identity was still live in the tenant
+width: 1040
+---
+$ bash week-15-golden-path/scripts/cleanup.sh
+
+== what Azure says is left
+  container registries                 0
+  container app environments           0
+  container apps                       0
+  log analytics workspaces             0
+  user-assigned identities             0
+  the resource group                   0
+  CI app registrations (tenant scope)  1
+
+  1 CHECK(S) NOT ZERO -- something survives.
+
+# terraform destroy had exited 1:
+#   Error: Removing Federated Identity Credential ...
+#   Directory_ConcurrencyViolation: Error due to concurrent requests
+#
+# A transient Entra error, and everything in Azure was already gone -- so a
+# teardown that trusted its own exit code, or that only counted resources
+# inside the resource group, would have called this finished and left a
+# standing identity in the tenant.
+
+$ terraform destroy          # retried
+Destroy complete! Resources: 2 destroyed.
+
+$ bash week-15-golden-path/scripts/cleanup.sh
+  container registries                 0
+  ...
+  CI app registrations (tenant scope)  0
+
+  clean. Nothing from this week is billing.

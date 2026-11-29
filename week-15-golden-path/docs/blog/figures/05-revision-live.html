@@ -21,22 +21,27 @@
   .br { color: #ffc46b }
 </style>
 <div class="wrap">
-  <h1>What was pushed is what is running</h1>
-  <div class="sub">week-15 — the commit, the image and the served page are the same thing</div>
-  <pre><span class="c"># The pipeline built and pushed this, from commit cfd4260:</span>
+  <h1>64 seconds from push to serving</h1>
+  <div class="sub">week-15 — the commit, the image and the served page are one chain</div>
+  <pre><span class="c"># git push at 14:24:52Z. New content served at 14:25:56Z -- 64 seconds,</span>
+<span class="c"># with no human step in between.</span>
+<span class="c">#</span>
+<span class="c"># The pipeline built and pushed this, from commit 317e8ed:</span>
 $ az containerapp show -g rg-goldenpath-lab-dev-scus-001 \
     -n ca-orders-wk15-dev-scus-001 --query &quot;properties.template.containers[0].image&quot;
-&quot;acrwk15devscus001.azurecr.io/orders:cfd4260&quot;
+&quot;acrwk15devscus001.azurecr.io/orders:317e8ed&quot;
 
-$ az acr repository show -n acrwk15devscus001 --image orders:cfd4260 --query digest
-&quot;sha256:4b1df77bf8208009989abe314fb7e1acb91ce6158134030b1bb3e2c75d8a6ffe&quot;
+$ az acr repository show -n acrwk15devscus001 --image orders:317e8ed --query digest
+&quot;sha256:f88847d24d932cbfb77f375459f8cdd9d27486e1c4742b88427047f8a272b3b7&quot;
 
 $ curl -s https://ca-orders-wk15-dev-scus-001.&lt;env&gt;.southcentralus.azurecontainerapps.io/
-&lt;!doctype html&gt;&lt;title&gt;orders&lt;/title&gt;&lt;h1&gt;orders service&lt;/h1&gt;&lt;p&gt;build: cfd4260&lt;/p&gt;
+&lt;!doctype html&gt;&lt;title&gt;orders&lt;/title&gt;&lt;h1&gt;orders service&lt;/h1&gt;&lt;p&gt;build: 317e8ed&lt;/p&gt;
+&lt;p&gt;deployed by a push, no human in the loop&lt;/p&gt;
 
 <span class="c"># The page names the commit it was built from, so &quot;code to running&quot; is</span>
 <span class="c"># literal rather than asserted: the SHA pushed, the tag in the registry and</span>
-<span class="c"># the text served are one chain.</span>
+<span class="c"># the text served are one chain. An earlier run proved the same path from a</span>
+<span class="c"># manual dispatch; this one came from a push, which is the actual claim.</span>
 
 <span class="c"># And it pulls that image as itself -- no username, no password reference:</span>
 $ az containerapp show ... --query &quot;properties.configuration.registries[0]&quot;

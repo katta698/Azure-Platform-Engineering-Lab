@@ -50,7 +50,7 @@ notice if this did not exist?**
 | Week | Pattern | Key Azure Services | Status |
 |------|---------|-------------------|--------|
 | [Week 14](./week-14-postgres-no-passwords) | A database with **no password anywhere** — private, HA, and a failover measured at 27.57s | PostgreSQL Flexible Server, Private Endpoint, Private DNS, Entra auth, NAT Gateway | 🔨 Built, post pending |
-| Week 15 | The golden path — code to running, **without a platform engineer in the loop** | Container Apps, Container Registry, GitHub Actions + OIDC | 📅 Planned |
+| [Week 15](./week-15-golden-path) | The golden path — code to running, **without a platform engineer in the loop** and no secret at any handoff | Container Apps, Container Registry, GitHub Actions + OIDC, managed identity | 🔨 Built, post pending |
 | Week 16 | Prove the data tier is **not reachable from the internet** | Private Endpoints, Private DNS zones (week 05's estate) | 📅 Planned |
 | Week 17 | Config without redeploy, and **no secret in any repo** | Key Vault, App Configuration, managed identity references | 📅 Planned |
 | Week 18 | Answer "**which team spent this?**" | Cost Management, budgets, tag policy, exports | 📅 Planned |
@@ -466,6 +466,19 @@ Every week follows the same pattern:
 - High availability, and a forced failover with the downtime measured from the client rather than from the operation log
 
 **Resources:** 20 Terraform resources | **Measured:** 27.57 seconds of client downtime across a forced failover; 10/10 validation checks | **Blog:** pending
+
+
+## Week 15 — The golden path
+
+**The story:** A developer should not need a platform engineer to get code running, and the usual way to arrange that leaves a credential at every handoff — a service principal secret in the repo, a registry password in the pipeline, registry credentials in the app config. This week removes all three and measures how long the path takes.
+
+**What it builds:**
+- A Container Registry on Basic with its **admin account disabled**, so the credential most pipelines use does not exist
+- A Consumption Container Apps environment and one app that pulls its image as a user-assigned managed identity holding only `AcrPull`
+- An Entra app registration with a federated credential and **zero secrets**, trusted for one repository on one branch
+- A GitHub Actions workflow that builds, pushes and deploys reading only repository variables
+
+**Resources:** 12 Terraform resources | **Measured:** 64 seconds from `git push` to new content serving; 9/9 validation checks | **Blog:** pending
 
 ---
 
