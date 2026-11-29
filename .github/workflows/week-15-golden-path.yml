@@ -39,10 +39,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Show that no secret is in play
+      # The first version of this step ran `${{ toJSON(secrets) }}` through a
+      # shell command to show the context was empty. GitHub refused the whole
+      # workflow -- "GitHub detected that this workflow file may be
+      # malicious" -- and was right to: serialising the secrets context into
+      # a command line is how secrets are exfiltrated, and the scanner cannot
+      # tell a demonstration from the real thing. It was also wrong on its
+      # own terms, because if a secret HAD existed the expression would have
+      # expanded its value into the command.
+      #
+      # Absence is proved from outside instead: validate.sh asks GitHub for
+      # the repository's secret list and fails if it is not empty.
+      - name: Show what this job authenticates with
         run: |
-          echo "secrets available to this job:"
-          echo '${{ toJSON(secrets) }}' | jq 'keys' || echo "  (none)"
+          echo "client id : ${{ vars.AZURE_CLIENT_ID }}   (a variable, not a secret)"
+          echo "token     : minted by GitHub for this repo and branch, per run"
 
       - uses: azure/login@v2
         with:
