@@ -143,6 +143,13 @@ if ! python "$(dirname "$0")/check_figure_evidence.py"; then
   exit 1
 fi
 
+if ! python "$(dirname "$0")/check_figure_annotations.py"; then
+  echo
+  echo "A console figure is missing its raw capture, its callouts or its note,"
+  echo "or a CLI figure does not say why the console cannot show it."
+  exit 1
+fi
+
 if ! python "$(dirname "$0")/check_root_readme_current.py"; then
   echo ""
   echo "ROOT README ROADMAP IS STALE — do not push."
