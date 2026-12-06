@@ -55,6 +55,7 @@ check() {
          | grep -vE '0{8}-0{4}-0{4}-0{4}-0{12}' \
          | grep -vE 'XXXX-XXXX-XXX-XXX' \
          | grep -vE 'your-email@example\.com' \
+         | grep -viE 'deadbeef-dead-4bee-8dea-dbeefdeadbee' \
          | grep -vE '/providers/Microsoft\.Authorization/(policy(Set)?Definitions|roleDefinitions)/'          | grep -vE "$PUBLIC_BUILTIN_GUIDS"          | grep -vE '^scripts/diagram-icons/[^:]+\.svg:[0-9]+:.*(id="|url\(#|href="#)(uuid-)?[0-9a-fA-F]{8}-')
   if [[ -n "$hits" ]]; then
     echo ""
@@ -81,6 +82,10 @@ echo ""
 # of these ids, which are still uuid-shaped, and failed this check on every
 # diagram. It now rewrites them to short tokens instead. Fixing the generator
 # was the right move; widening the gate would have been the wrong one.
+
+# capture_azure.py's redaction self-test needs a GUID-shaped fixture. It is
+# spelled deadbeef-dead-4bee-8dea-dbeefdeadbee so a human can tell at a
+# glance that it is not an account, and it is filtered by that exact name.
 
 # A bare GUID is almost always a tenant, subscription, client or object ID.
 # Two exceptions are filtered above: the all-zero placeholder, and Azure BUILT-IN

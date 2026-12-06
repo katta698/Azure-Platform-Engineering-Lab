@@ -37,6 +37,7 @@ import argparse
 import base64
 import os
 import json
+import re
 import sys
 from pathlib import Path
 from urllib.parse import urlparse
@@ -312,6 +313,111 @@ def assert_gone(page, secrets) -> None:
                 sys.exit(f"REFUSING TO SAVE: {label} still visible after redaction.")
 
 
+# Masking above is an ALLOWLIST, and an allowlist only hides what it was told
+# about. Measured 2026-09-03: a management group capture taken with the week's
+# own subscription in AZ_SUBSCRIPTION_IDS rendered the legacy sandbox
+# subscription's GUID in clear text, printed "Verified: masked ... (3
+# replacements)", and saved. A portal blade shows NEIGHBOURS -- trees list
+# every subscription, pickers offer every tenant -- so choosing the week's own
+# identifiers is the bug, not the configuration.
+#
+# So the frame is scanned for identifier SHAPES as well, and an unrecognised
+# one refuses the save. Fail closed: the cost of a false positive is a flag on
+# the command line, and the cost of a false negative is a published tenant ID.
+SHAPES = (
+    (re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.I),
+     "a GUID"),
+    (re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"), "an email address"),
+)
+
+# The all-zero GUID is a documented placeholder, not an account.
+SHAPE_NEVER = {"00000000-0000-0000-0000-000000000000"}
+
+
+def fingerprint(value: str) -> str:
+    """Name a hit without reprinting it. A leak report must not leak."""
+    if "@" in value:
+        local, _, domain = value.partition("@")
+        return f"{local[:2]}...@{domain}"
+    return f"{value[:8]}...{value[-4:]}"
+
+
+def shape_hits(text: str, allowed) -> list[tuple[str, str]]:
+    """[(value, what it looks like)] for identifier shapes left in `text`.
+
+    Pure, so --self-test drives it. `allowed` holds values already judged
+    publishable -- a built-in role definition GUID, for instance, which is
+    identical in every tenant on earth.
+    """
+    allowed = {a.lower() for a in allowed} | SHAPE_NEVER
+    hits: dict[str, str] = {}
+    for pattern, what in SHAPES:
+        for value in pattern.findall(text):
+            if value.lower() in allowed or MASK in value:
+                continue
+            hits.setdefault(value, what)
+    return sorted(hits.items())
+
+
+def assert_no_unknown_shapes(page, allowed) -> None:
+    """Refuse a capture holding an identifier nobody declared."""
+    found: dict[str, str] = {}
+    for frame in frames(page):
+        try:
+            visible = frame.evaluate(VISIBLE_JS)
+        except Exception:
+            continue
+        for value, what in shape_hits(visible or "", allowed):
+            found.setdefault(value, what)
+    if not found:
+        return
+    lines = "\n".join(f"  {what:18} {fingerprint(v)}" for v, what in sorted(found.items()))
+    sys.exit(
+        "REFUSING TO SAVE: the frame still holds identifier shapes nobody "
+        f"declared.\n{lines}\n"
+        "  Source scripts/screenshots/mask-env.sh so every subscription in the\n"
+        "  tenant is masked, not just this week's. If a value is genuinely\n"
+        "  public -- a built-in role or policy definition GUID -- pass it as\n"
+        "  --allow <value> and say in FIGURE_PLAN.md why it is published."
+    )
+
+
+def self_test() -> int:
+    # A GUID-shaped literal in a committed file fails secret-sweep.sh, and
+    # rightly: the sweep cannot tell a test fixture from a tenant ID. This one
+    # is spelled so that a human can, and it is filtered there by name.
+    FAKE = "deadbeef-dead-4bee-8dea-dbeefdeadbee"
+    cases = [
+        ("a bare GUID is caught", shape_hits("subscription " + FAKE, []) != []),
+        ("a masked GUID is not reported again",
+         shape_hits("subscription " + MASK, []) == []),
+        ("the all-zero placeholder is not an account",
+         shape_hits("0" * 8 + "-0000-0000-0000-" + "0" * 12, []) == []),
+        ("an explicitly allowed GUID passes",
+         shape_hits("role " + FAKE, [FAKE]) == []),
+        ("allowing is case-insensitive, because the portal upper-cases some IDs",
+         shape_hits("role " + FAKE.upper(), [FAKE]) == []),
+        ("an email address is caught",
+         shape_hits("signed in as someone@example.com", []) != []),
+        ("a resource name that merely contains hex is not a GUID",
+         shape_hits("acrwk16devscus001 / 2026-12-06", []) == []),
+        ("the report names a hit without reprinting it",
+         fingerprint(FAKE) == "deadbeef...dbee"),
+        ("nor does it reprint a full address",
+         fingerprint("someone@example.com") == "so...@example.com"),
+    ]
+    bad = 0
+    for label, ok in cases:
+        print("  [%s] %s" % ("PASS" if ok else "DEAD", label))
+        bad += not ok
+    print()
+    if bad:
+        print("%d case(s) DO NOT WORK." % bad)
+        return 1
+    print("All %d redaction cases pass." % len(cases))
+    return 0
+
+
 def screenshot_via_cdp(page, out: Path) -> None:
     """Capture through the DevTools protocol rather than page.screenshot().
 
@@ -387,6 +493,12 @@ def main() -> None:
                     help="Device scale factor. Integer only - fractional scaling blurs text.")
     ap.add_argument("--goto-timeout", type=int, default=90000)
     ap.add_argument("--expand-tree", action="store_true")
+    ap.add_argument("--allow", action="append", default=[], metavar="VALUE",
+                    help="An identifier-shaped value that is genuinely public "
+                         "(a built-in role or policy definition GUID). Anything "
+                         "not masked and not allowed refuses the save.")
+    ap.add_argument("--self-test", action="store_true",
+                    help="Check the redaction rules without opening a browser")
     ap.add_argument("--expect", default="", help="Text that must be visible before saving")
     ap.add_argument("--click-text", default="", help="Click this text before capturing (e.g. a tab)")
     ap.add_argument("--click-wait-ms", type=int, default=6000)
@@ -425,6 +537,9 @@ def main() -> None:
         "The value is never printed or logged. Keep the file gitignored.",
     )
     args = ap.parse_args()
+
+    if args.self_test:
+        sys.exit(self_test())
 
     if not args.login and not (args.url and args.output_path):
         ap.error("give a url and an output path, or --login")
@@ -661,6 +776,7 @@ def main() -> None:
                 # earlier can be undone by a re-render before the shutter fires.
                 changed = redact(page, secrets)
                 assert_gone(page, secrets)
+                assert_no_unknown_shapes(page, args.allow)
 
                 # Checked twice on purpose. A session can lapse between the first
                 # check and the save, and the screenshot is what reaches disk — so
@@ -669,7 +785,13 @@ def main() -> None:
                 screenshot_via_cdp(page, out)
 
                 masked = ", ".join(sorted({label for _, label in secrets})) or "nothing"
-                print(f"Verified: masked {masked} ({changed} replacements)")
+                # The old form of this line read "Verified: masked subscription
+                # ID, tenant ID (3 replacements)" over a capture that was
+                # showing another subscription's GUID in clear text. It named
+                # what it masked and was silent about the rest, which is the
+                # opposite of what a verification line is for.
+                print(f"Verified: masked {masked} ({changed} replacements); "
+                      "no undeclared identifier shapes left in any frame")
                 print(f"Saved: {out}")
         except Exception as e:
             # Same reason as the guard in the sign-in loop: closing the window
