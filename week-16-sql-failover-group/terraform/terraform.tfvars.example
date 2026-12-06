@@ -1,0 +1,15 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is gitignored.
+tenant_id       = "00000000-0000-0000-0000-000000000000"
+subscription_id = "00000000-0000-0000-0000-000000000000" # sub-lab-dev
+
+# deploy.sh supplies these three at apply time, so terraform.tfvars does not
+# need them: the Entra administrator is read from `az ad signed-in-user show`
+# and the client address from the machine running the write loop. Both are
+# account-identifying, which is why they are derived rather than committed.
+#
+# entra_admin_login     = "you@example.onmicrosoft.com"
+# entra_admin_object_id = "00000000-0000-0000-0000-000000000000"
+# client_ip             = "203.0.113.10"
+
+# sku_name    = "HS_Gen5_2"   # Hyperscale minimum; billed PER REPLICA
+# ha_replicas = 0             # Azure defaults to 1, and the geo-secondary inherits it

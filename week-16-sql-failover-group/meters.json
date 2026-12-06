@@ -1,0 +1,69 @@
+{
+  "_comment": [
+    "Produced by: python scripts/price_check.py week-16-sql-failover-group",
+    "Written before deployment. Committed so the charges this week accepted are public.",
+    "",
+    "THE MOST EXPENSIVE WEEK SO FAR, and the reason is structural rather than",
+    "careless: a failover group needs a SECOND compute replica in a SECOND",
+    "region, and Hyperscale bills compute PER REPLICA. There is no tier of this",
+    "week that costs what week 14 cost. The bound is the clock, so the lever is",
+    "deploy, measure and destroy inside one session.",
+    "",
+    "Prices read from the retail API on 2026-12-06, both regions:",
+    "  southcentralus  Hyperscale provisioned Gen5  0.219192 / vCore / hour",
+    "  northcentralus  Hyperscale provisioned Gen5  0.182660 / vCore / hour",
+    "At the 2-vCore minimum that is 0.438384 + 0.365320 = 0.803704 per hour for",
+    "the pair.",
+    "",
+    "SERVERLESS IS MORE EXPENSIVE HERE, not less. Serverless Hyperscale Gen5 is",
+    "0.702 / vCore / hour against 0.219192 provisioned, and it only pays off",
+    "when the database is idle. This week drives a continuous write loop, so it",
+    "would be billed at the higher rate for the whole window."
+  ],
+  "region": "southcentralus",
+  "services": [
+    "SQL Database"
+  ],
+  "acknowledged": {
+    "vCore": "THE ONE THIS WEEK USES. 0.219192 / vCore / hour in southcentralus for Hyperscale provisioned Gen5, charged PER REPLICA -- which is the whole cost story of a failover group. Two vCores is the Hyperscale minimum, and high_availability_replica_count is set to 0 so the only replicas are the primary and its geo-secondary.",
+    "1 vCore": "Same meter, listed again under a per-SKU product name. Priced identically.",
+    "Zone Redundancy vCore": "NOT USED. 0.730 / vCore / hour on top of compute for a zone-redundant Hyperscale database. Zone redundancy protects against an availability zone failing; this week is about a REGION failing, which is a different control. Worth naming because Hyperscale geo-secondaries INHERIT the primary's high-availability setting, so turning it on here would silently double it.",
+    "eDTUs": "NOT USED. Up to 720.00 / day for an elastic pool in the DTU model. This week creates a single database in the vCore model; Hyperscale is vCore-only.",
+    "Hyperscale IO Rate Operations": "NOT REACHED in any material amount. 0.24 per million IO operations against page-server reads. A write loop of a few thousand single-row inserts is a rounding error, but it is a real meter and Hyperscale is the tier that has it.",
+    "Business Critical IO Rate Operations": "NOT USED. Business Critical is not deployed.",
+    "Hyperscale Data Stored": "0.12 / GB / month in southcentralus, 0.10 in northcentralus. Hyperscale allocates storage between 10 GB and 128 TB and bills ACTUAL allocation -- there is no max size to set. At the 10 GB floor that is 1.20 / month, so pennies for a build window, and the geo-secondary pays its own.",
+    "Backup - LRS Data Stored": "0.096 / GB / month, the backup redundancy this week chooses. Hyperscale backups are file-snapshot based and cannot be switched off; LRS is the cheapest of the three and the lab does not need a backup that survives the region.",
+    "Backup - ZRS Data Stored": "NOT USED. 0.12 / GB / month.",
+    "Backup - RA-GRS Data Stored": "NOT USED. 0.24 / GB / month, and it is the DEFAULT if storage redundancy is not stated -- twice the LRS price for a property this week does not use. Geo-restore needs it; a failover group does not.",
+    "Backup - RA-GZRS Data Stored": "NOT USED. 0.24 / GB / month.",
+    "Backup LRS Data Stored": "NOT USED. 0.030 / GB / month, LONG-TERM retention storage. No LTR policy is created, so no weekly, monthly or yearly backup is retained beyond the 7-day default.",
+    "Backup ZRS Data Stored": "NOT USED. 0.030 / GB / month, long-term retention.",
+    "Backup RA-GRS Data Stored": "NOT USED. 0.060 / GB / month, long-term retention.",
+    "Backup RA-GZRS Data Stored": "NOT USED. 0.060 / GB / month, long-term retention."
+  },
+  "acknowledged_patterns": {
+    "SQL Database::DTU": "NOT USED, every tier of it. The DTU purchasing model bundles compute, storage and IO into one opaque unit and tops out at 516.128 / day for P15. Hyperscale is available only in the vCore model, so choosing this week's tier rules the entire family out. The 'Secondary' and 'Secondary Active' variants in this family are the DTU model's own geo-replication meters -- the thing this week does with a vCore-priced replica instead.",
+    "SQL Database::Job Agent": "NOT USED. 0.034 to 0.135 / hour for an elastic job agent, which runs T-SQL on a schedule across many databases. None is created, and Microsoft documents that a Hyperscale database cannot be the job agent's own database anyway."
+  },
+  "predicted_cost": {
+    "_comment": "Stated BEFORE deployment so the invoice can contradict it.",
+    "bound": "a per-HOUR compute meter on TWO replicas, bounded only by the clock. This is week 14's shape doubled, not week 15's per-day registry.",
+    "planned_window_hours": 3,
+    "per_hour": {
+      "primary_southcentralus_2_vcore": 0.438384,
+      "geo_secondary_northcentralus_2_vcore": 0.36532,
+      "total": 0.803704
+    },
+    "per_month_if_left_running": "about 586, which is the number that makes this a same-session week",
+    "storage_and_backup": "about 0.0003 / hour at the 10 GB floor across both regions -- real, and negligible against compute",
+    "predicted_total_usd": "about 2.41 for a three-hour window, plus a few cents of storage and IO",
+    "discipline": "both logical servers and both databases must go. A geo-secondary left behind bills 0.365 / hour on its own, in a region nothing else in this lab uses -- which is exactly the kind of leftover a resource-group check in the primary region would not see."
+  },
+  "residual_risks": [
+    "The geo-secondary lives in its own resource group in northcentralus. Every teardown check in this lab so far has counted resources in the week's own region; this week's cleanup has to count both, and a validate that only asks about southcentralus would report a clean teardown over a billing replica.",
+    "Hyperscale cannot be scaled to zero and has no serverless auto-pause that helps here: the write loop keeps it active for the whole window.",
+    "A Hyperscale database cannot be reverse-migrated to another service tier after 45 days, and cannot be restored as a non-Hyperscale database. Irrelevant to a three-hour lab, relevant to anyone copying the Terraform.",
+    "Failover group names must be globally unique within database.windows.net, so a name collision fails at apply time rather than at plan time.",
+    "Initial seeding of the geo-secondary happens before replication starts, and the documented rate is up to 500 GB/hour. An empty database seeds fast, but the failover group is not ready the instant the apply returns."
+  ]
+}

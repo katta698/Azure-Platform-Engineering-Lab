@@ -40,3 +40,20 @@ variable "allowed_postgres_skus" {
     after it refused week 14's own 2-vCore server.
   EOT
 }
+
+variable "max_sql_vcores" {
+  type    = number
+  default = 2
+
+  description = <<-EOT
+    Largest SQL database the lab may create, in vCores, compared against
+    ARM's sku.capacity rather than against a SKU name.
+
+    A deny needs a PAIR to be proven: something it refuses and something it
+    must let through. Week 16 tests both -- a 4-vCore create is refused and
+    its own 2-vCore Hyperscale database is allowed. A policy only ever
+    tested with a refusal is indistinguishable from one that denies
+    everything, which is exactly what week 14's PostgreSQL guardrail turned
+    out to be.
+  EOT
+}

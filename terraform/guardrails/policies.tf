@@ -129,3 +129,45 @@ resource "azurerm_management_group_policy_assignment" "workspace_sku" {
   management_group_id  = local.mg
   policy_definition_id = azurerm_policy_definition.workspace_sku.id
 }
+
+# Azure SQL Database bills compute PER REPLICA, and a failover group creates a
+# second one in another region. Week 16 runs at 0.80/hour for a 2-vCore pair;
+# the same pair at 16 vCores would be 6.43/hour, and nothing in the request
+# looks different.
+#
+# The condition is on CAPACITY, not on sku.name, and that is week 14's lesson
+# spent once. There the allowlist held `GP_Standard_D2ds_v5` -- the composite
+# form Terraform accepts -- while ARM stores sku.name and the tier separately,
+# so the list matched nothing and the policy denied every server including the
+# week's own. ARM splits a SQL SKU the same way: `HS_Gen5_2` arrives as
+# name HS_Gen5, family Gen5, capacity 2. An integer comparison cannot drift
+# apart from the string the caller wrote.
+resource "azurerm_policy_definition" "sql_db_capacity" {
+  name                = "lab-deny-large-sql-dbs"
+  policy_type         = "Custom"
+  mode                = "Indexed"
+  display_name        = "Lab guardrail: SQL databases stay at or below 2 vCores"
+  management_group_id = local.mg
+
+  policy_rule = jsonencode({
+    if = {
+      allOf = [
+        { field = "type", equals = "Microsoft.Sql/servers/databases" },
+        { field = "Microsoft.Sql/servers/databases/sku.capacity", greater = "[parameters('maxVcores')]" }
+      ]
+    }
+    then = { effect = "deny" }
+  })
+
+  parameters = jsonencode({
+    maxVcores = { type = "Integer", metadata = { displayName = "Maximum vCores per database" } }
+  })
+}
+
+resource "azurerm_management_group_policy_assignment" "sql_db_capacity" {
+  name                 = "lab-deny-large-sql-dbs"
+  display_name         = "Lab guardrail: SQL databases stay at or below 2 vCores"
+  management_group_id  = local.mg
+  policy_definition_id = azurerm_policy_definition.sql_db_capacity.id
+  parameters           = jsonencode({ maxVcores = { value = var.max_sql_vcores } })
+}

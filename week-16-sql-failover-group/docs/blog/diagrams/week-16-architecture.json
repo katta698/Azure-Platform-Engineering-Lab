@@ -1,0 +1,109 @@
+{
+  "title": "Week 16 \u2014 one connection string, two regions",
+  "alt": "Architecture diagram. A client on the left holds a single connection string naming a failover group listener, not a server. The listener is a DNS CNAME with a 30 second time to live. On the right, two Azure regions: South Central US holds an Azure SQL logical server with Entra-only authentication and the orders database on the Hyperscale tier at 2 vCores, currently in the primary role; North Central US holds a second logical server, configured identically, and a geo-replica of the same database in the secondary role. The two databases replicate continuously. The listener currently resolves to the South Central US server; after a customer-managed failover it resolves to the North Central US server instead, and the client's connection string does not change. Compute is billed per replica, so both regions charge.",
+  "width": 980,
+  "height": 400,
+  "groups": [
+    {
+      "id": "scus",
+      "style": "logical",
+      "label": "South Central US",
+      "x": 330,
+      "y": 60,
+      "w": 290,
+      "h": 270
+    },
+    {
+      "id": "ncus",
+      "style": "logical",
+      "label": "North Central US",
+      "x": 660,
+      "y": 60,
+      "w": 290,
+      "h": 270
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Client \u2014 one connection string, naming the group",
+      "x": 150,
+      "y": 120,
+      "w": 190
+    },
+    {
+      "id": "listener",
+      "label": "Read-write listener \u2014 CNAME, 30s TTL",
+      "x": 150,
+      "y": 262,
+      "w": 190
+    },
+    {
+      "id": "srv_p",
+      "label": "Logical server \u2014 Entra-only, no SQL login",
+      "x": 475,
+      "y": 150,
+      "w": 190
+    },
+    {
+      "id": "db_p",
+      "label": "orders \u2014 Hyperscale 2 vCore, PRIMARY",
+      "x": 475,
+      "y": 262,
+      "w": 190
+    },
+    {
+      "id": "srv_s",
+      "label": "Logical server \u2014 Entra-only, no SQL login",
+      "x": 805,
+      "y": 150,
+      "w": 190
+    },
+    {
+      "id": "db_s",
+      "label": "orders \u2014 geo-replica, SECONDARY",
+      "x": 805,
+      "y": 262,
+      "w": 190
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "listener"
+    },
+    {
+      "from": "listener",
+      "to": "db_p",
+      "label": "TDS 1433",
+      "label_at": [
+        312,
+        240
+      ]
+    },
+    {
+      "from": "db_p",
+      "to": "db_s"
+    },
+    {
+      "from": "listener",
+      "to": "db_s",
+      "style": "dashed",
+      "via": [
+        [
+          240,
+          368
+        ],
+        [
+          620,
+          368
+        ]
+      ],
+      "label": "after failover",
+      "label_at": [
+        430,
+        358
+      ]
+    }
+  ]
+}
