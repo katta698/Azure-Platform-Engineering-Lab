@@ -8,9 +8,11 @@ handoffs** where one normally lives.
 
 ## Cost note
 
-**Measured: pending.** Read from the bill a day after teardown, per the standing
-rule that cost comes from the invoice and never from a rate card. Charges to
-date, read on 29 November: **$0.0457**, all of it the registry.
+**Measured: $0.0906**, read from Cost Management on 2026-12-06 for the usage
+window 25 November to 4 December — **all of it Container Registry**, and
+nothing at all from Container Apps or Log Analytics. Predicted before
+deployment: under $0.20 for the build day. The registry ran for part of two
+days at $0.1666/day, which is the whole bill.
 
 **What runs continuously: nothing.** `scripts/cleanup.sh` destroys the week and
 asks Azure for the counts afterwards.
