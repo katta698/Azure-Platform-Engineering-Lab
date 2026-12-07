@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "Central US is Primary now",
+    "South Central US has become the Secondary",
+    "the same listener string as figure 04, unchanged"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        425,
+        1256
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        383,
+        1319
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        380,
+        1530
+      ],
+      "arrow": "below"
+    }
+  ]
+}

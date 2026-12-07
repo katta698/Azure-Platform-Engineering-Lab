@@ -10,19 +10,27 @@ variable "location" {
 
 variable "partner_location" {
   type    = string
-  default = "northcentralus"
+  default = "centralus"
 
   description = <<-EOT
     Where the geo-secondary lives, and it is not a free choice.
 
-    Microsoft's guidance is to use PAIRED regions: failover groups in a
-    paired region perform better, and Azure does not update both halves of
-    a pair at the same time. South Central US pairs with North Central US.
+    Microsoft's guidance is to use PAIRED regions: failover groups in a pair
+    perform better, and Azure does not update both halves at the same time.
+    South Central US pairs with North Central US.
 
-    It is also cheaper. Hyperscale provisioned Gen5 compute, read from the
-    retail price API on 2026-12-06:
-      southcentralus  0.219192 / vCore / hour
-      northcentralus  0.182660 / vCore / hour
+    THIS SUBSCRIPTION CANNOT USE THE PAIR. Measured 2026-12-06: creating a
+    logical server in northcentralus is refused with
+    `ProvisioningDisabled -- Provisioning is restricted in this region`, and
+    the capability API agrees, reporting Hyperscale as `Visible` there
+    against `Available` in southcentralus, centralus, westus3 and
+    westcentralus. Visible means the tier exists in the region and this
+    subscription may not provision it; lifting that is a support request.
+
+    So the secondary runs in centralus. Compute is the same price there as
+    in the primary region -- 0.219192 / vCore / hour, read from the retail
+    price API on 2026-12-06 -- which makes the pair 0.876768 / hour rather
+    than the 0.803704 a northcentralus secondary would have cost.
   EOT
 }
 

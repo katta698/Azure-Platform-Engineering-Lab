@@ -1,6 +1,6 @@
 locals {
   suffix         = "wk16-dev-scus-001"
-  partner_suffix = "wk16-dev-ncus-001"
+  partner_suffix = "wk16-dev-cus-001"
 
   tags = {
     week       = "16"
@@ -11,7 +11,7 @@ locals {
 
 # Two resource groups, in two regions, because a failover group's secondary
 # cannot live in the primary's region. The second one is the teardown risk of
-# the week: it holds a compute replica billing 0.365/hour in a region nothing
+# the week: it holds a compute replica billing 0.438/hour in a region nothing
 # else in this lab uses, so a cleanup that counts only southcentralus would
 # report success over it.
 resource "azurerm_resource_group" "primary" {

@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "South Central US holds the Primary role",
+    "Central US holds the Secondary role",
+    "the read-write listener: the only host the application names"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        425,
+        1256
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        383,
+        1319
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        380,
+        1530
+      ],
+      "arrow": "below"
+    }
+  ]
+}

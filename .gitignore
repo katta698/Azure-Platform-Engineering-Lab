@@ -45,6 +45,8 @@ __pycache__/
 
 # Script run logs — these contain role assignment IDs
 *.log
+*.log.*
+**/logs/
 
 # Playwright profile and exported cookies — session credentials
 playwright_profile/

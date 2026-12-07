@@ -1,0 +1,24 @@
+{
+  "legend": [
+    "both filters are 'all' -- every subscription, every region, nothing hidden",
+    "13 of 13 groups, and not one of them is week 16's: neither South Central US nor Central US"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        716,
+        398
+      ],
+      "arrow": "below"
+    },
+    {
+      "n": 2,
+      "at": [
+        146,
+        1827
+      ],
+      "arrow": "right"
+    }
+  ]
+}

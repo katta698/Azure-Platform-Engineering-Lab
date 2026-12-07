@@ -500,7 +500,11 @@ def main() -> None:
     ap.add_argument("--self-test", action="store_true",
                     help="Check the redaction rules without opening a browser")
     ap.add_argument("--expect", default="", help="Text that must be visible before saving")
-    ap.add_argument("--click-text", default="", help="Click this text before capturing (e.g. a tab)")
+    ap.add_argument("--click-text", action="append", default=[],
+                    help="Click this text before capturing. Repeatable, and "
+                         "clicked in order: portal menus nest, so reaching "
+                         "Failover groups means opening Data management first. "
+                         "Week 14 gave up on a blade for exactly this reason.")
     ap.add_argument("--click-wait-ms", type=int, default=6000)
     ap.add_argument("--login-timeout", type=int, default=300, help="Seconds to wait for sign-in")
     # A memory-only session cookie is lost when the window closes, which also
@@ -743,20 +747,32 @@ def main() -> None:
                 # opens on "Policies to remediate", so capturing it without a click
                 # yields a screenshot of the wrong tab that looks entirely plausible
                 # -- it is a real blade with real rows, just not the one asked for.
-                if args.click_text:
+                for wanted in args.click_text:
                     clicked = False
                     for frame in frames(page):
                         try:
-                            target = frame.get_by_text(args.click_text, exact=False)
-                            if target.count():
-                                target.first.click(timeout=8000)
+                            target = frame.get_by_text(wanted, exact=False)
+                        except Exception:
+                            continue
+                        for i in range(min(target.count(), 6)):
+                            item = target.nth(i)
+                            try:
+                                # A menu item inside a collapsed section is in
+                                # the DOM and not clickable. Skipping to the
+                                # next match is what makes a nested menu
+                                # reachable at all.
+                                if not item.is_visible():
+                                    continue
+                                item.click(timeout=6000)
                                 page.wait_for_timeout(args.click_wait_ms)
                                 clicked = True
                                 break
-                        except Exception:
-                            continue
+                            except Exception:
+                                continue
+                        if clicked:
+                            break
                     if not clicked:
-                        sys.exit(f"REFUSING TO SAVE: could not find {args.click_text!r} to click.")
+                        sys.exit(f"REFUSING TO SAVE: could not find {wanted!r} to click.")
 
                 if args.expand_tree:
                     expand_tree(page, args.expect)

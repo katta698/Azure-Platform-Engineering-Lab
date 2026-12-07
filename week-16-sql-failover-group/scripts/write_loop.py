@@ -65,18 +65,33 @@ def connect(host: str, database: str, tok: bytes, timeout: int = 8):
 
 
 def ensure_table(host: str, database: str, tok: bytes) -> None:
+    # The key carries the RUN. The first version keyed on n alone and started
+    # at 1 every time, so the second run collided with the first run's rows and
+    # reported 611 failed writes with error 3621 -- which reads exactly like an
+    # outage and was a duplicate key.
     with connect(host, database, tok) as cn:
         cn.autocommit = True
+        # A table left over from an older shape of this script has no run_id
+        # and would reject every insert. Drop it rather than leaving a
+        # confusing failure for the next person.
+        cn.cursor().execute(
+            "IF OBJECT_ID('dbo.writes') IS NOT NULL AND NOT EXISTS ("
+            "  SELECT 1 FROM sys.columns"
+            "  WHERE object_id = OBJECT_ID('dbo.writes') AND name = 'run_id') "
+            "DROP TABLE dbo.writes"
+        )
         cn.cursor().execute(
             "IF OBJECT_ID('dbo.writes') IS NULL "
             "CREATE TABLE dbo.writes ("
-            "  n INT NOT NULL PRIMARY KEY,"
+            "  run_id NVARCHAR(40) NOT NULL,"
+            "  n INT NOT NULL,"
             "  accepted_by SYSNAME NOT NULL DEFAULT @@SERVERNAME,"
-            "  at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME())"
+            "  at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),"
+            "  CONSTRAINT pk_writes PRIMARY KEY (run_id, n))"
         )
 
 
-def run(host: str, database: str, seconds: int) -> dict:
+def run(host: str, database: str, seconds: int, run_id: str) -> dict:
     tok = token()
     ensure_table(host, database, tok)
 
@@ -98,7 +113,7 @@ def run(host: str, database: str, seconds: int) -> dict:
                 cn = connect(host, database, tok)
                 cn.autocommit = True
             cur = cn.cursor()
-            cur.execute("INSERT INTO dbo.writes (n) VALUES (?)", n)
+            cur.execute("INSERT INTO dbo.writes (run_id, n) VALUES (?, ?)", run_id, n)
             cur.execute("SELECT @@SERVERNAME")
             server = cur.fetchone()[0]
             committed += 1
@@ -131,7 +146,8 @@ def run(host: str, database: str, seconds: int) -> dict:
     try:
         with connect(host, database, token()) as cn2:
             rows = cn2.cursor().execute(
-                "SELECT n FROM dbo.writes ORDER BY n").fetchall()
+                "SELECT n FROM dbo.writes WHERE run_id = ? ORDER BY n",
+                run_id).fetchall()
             present = [r[0] for r in rows]
     except Exception as e:
         print(f"  could not reconcile: {e}")
@@ -157,14 +173,14 @@ def main() -> int:
     ap.add_argument("host", help="the failover group listener, not a server")
     ap.add_argument("--database", default="orders")
     ap.add_argument("--seconds", type=int, default=240)
+    ap.add_argument("--run-id", default=time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()))
     args = ap.parse_args()
 
     if ".database.windows.net" not in args.host:
         print("that is not a SQL endpoint")
         return 2
-    print(f"writing to {args.host} for {args.seconds}s "
-          "(fail over from the portal while this runs)")
-    result = run(args.host, args.database, args.seconds)
+    print(f"writing to {args.host} for {args.seconds}s as run {args.run_id}")
+    result = run(args.host, args.database, args.seconds, args.run_id)
     print()
     print(json.dumps(result, indent=2))
     return 0

@@ -1,0 +1,24 @@
+{
+  "legend": [
+    "the Entra administrator, and the only way in",
+    "SQL authentication disabled for the whole server"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        731,
+        699
+      ],
+      "arrow": "below"
+    },
+    {
+      "n": 2,
+      "at": [
+        572,
+        932
+      ],
+      "arrow": "right"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+05-failover-warning.png
+    RETIRED 2026-12-07, before the teardown rather than after it.
+
+    The plan asked for the portal's own data-loss warning, captured before the
+    failover ran. The Failover command is not a blade button: it sits behind a
+    row-level "..." menu on the failover group's configuration page, which the
+    capture tool addresses by TEXT and cannot reach -- the menu has no text
+    until it is opened, and opening it needs a click on an unlabelled glyph.
+
+    Rather than fake it or screenshot a different dialog, the slot is retired
+    and the number it was supposed to frame is carried by figure 06, which
+    measures what the failover actually cost a client: 11.2s and 12.9s of
+    failed writes across two runs, and no committed row lost in either.
+
+    The capture tool needs a way to click a selector rather than a string
+    before this figure is possible. That is a tool change, not a lab change.

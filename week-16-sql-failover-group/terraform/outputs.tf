@@ -29,6 +29,6 @@ output "resource_groups" {
 }
 
 output "cost_per_hour" {
-  value       = "0.803704 for the pair at 2 vCores: 0.438384 southcentralus + 0.365320 northcentralus"
+  value       = "0.876768 for the pair at 2 vCores: 0.438384 southcentralus + 0.438384 centralus"
   description = "Rates read from the retail price API 2026-12-06. Compute bills per replica."
 }

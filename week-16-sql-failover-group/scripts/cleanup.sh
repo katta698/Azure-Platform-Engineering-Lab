@@ -3,8 +3,8 @@
 #
 #   bash scripts/cleanup.sh
 #
-# The second region is the point. A compute replica in northcentralus bills
-# 0.365/hour on its own, and every teardown check in this lab so far has
+# The second region is the point. A compute replica in centralus bills
+# 0.438/hour on its own, and every teardown check in this lab so far has
 # counted resources in the week's own region -- which would have reported a
 # clean teardown over it.
 set -uo pipefail
@@ -34,7 +34,7 @@ cd ..
 echo
 echo "== what Azure says is left, in BOTH regions"
 left=0
-for rg in rg-sql-wk16-dev-scus-001 rg-sql-wk16-dev-ncus-001; do
+for rg in rg-sql-wk16-dev-scus-001 rg-sql-wk16-dev-cus-001; do
   if az group show -n "$rg" >/dev/null 2>&1; then
     n=$(az resource list -g "$rg" --query "length(@)" -o tsv | tr -d '\r')
     echo "  $rg still exists, holding ${n:-?} resource(s)"

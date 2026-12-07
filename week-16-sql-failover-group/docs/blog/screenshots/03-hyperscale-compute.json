@@ -1,0 +1,42 @@
+{
+  "legend": [
+    "service tier: Hyperscale",
+    "2 vCores, the Hyperscale minimum, billed per replica",
+    "0 high-availability replicas -- the geo-secondary inherits this",
+    "locally-redundant backups, not the RA-GRS default"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        1586,
+        776
+      ],
+      "arrow": "below"
+    },
+    {
+      "n": 2,
+      "at": [
+        2012,
+        1701
+      ],
+      "arrow": "left"
+    },
+    {
+      "n": 3,
+      "at": [
+        2025,
+        1907
+      ],
+      "arrow": "left"
+    },
+    {
+      "n": 4,
+      "at": [
+        587,
+        2153
+      ],
+      "arrow": "right"
+    }
+  ]
+}

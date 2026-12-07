@@ -1,0 +1,41 @@
+title: What the client saw across the failover
+subtitle: week-16 — one connection string, two regions, and 12.9 seconds of failed writes
+width: 1060
+---
+$ bash scripts/failover.sh 200
+before: primary is sql-wk16-dev-cus-001
+        failing over to sql-wk16-dev-scus-001
+
+== starting the write loop against the LISTENER
+writing to fog-orders-wk16-dev-scus-001.database.windows.net for 200s as run 20261207T051349Z
+  writes started failing at 23:14:29
+  recovered on sql-wk16-dev-cus-001 after 12.9s
+
+{
+  "attempted": 565,
+  "committed": 532,
+  "failed": 33,
+  "accepted_by": {
+    "sql-wk16-dev-scus-001": 123,
+    "sql-wk16-dev-cus-001": 409
+  },
+  "failure_window_seconds": 12.9,
+  "still_failing_at_end": false,
+  "committed_rows_missing_after": 0,
+  "errors": {
+    "Communication link failure (0) (SQLExecDirectW)')": 1,
+    "Failed to update database \"orders\" because the database is read-only. ": 31,
+    "The connection is broken and recovery is not possible. The client driv": 1
+  }
+}
+
+# The portal does not report client-observed downtime -- it reports the
+# group's state, which is a different fact. This is the only figure in the
+# week that a console screen cannot carry.
+#
+# Both halves matter. The window is short because a PLANNED failover
+# synchronises first; the zero is the planned failover's guarantee, and a
+# forced failover is the one that can lose rows.
+#
+# Writes in a single run were accepted by BOTH servers, so the handover is
+# visible in the data rather than inferred from a clock.

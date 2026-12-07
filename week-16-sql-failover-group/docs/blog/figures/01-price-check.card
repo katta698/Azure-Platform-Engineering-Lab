@@ -1,0 +1,33 @@
+title: Every meter the two regions can bill, before anything was deployed
+subtitle: week-16 — compute is priced PER REPLICA, which is the whole cost story of a failover group
+width: 1060
+---
+$ python scripts/price_check.py week-16-sql-failover-group
+Meters that can bill, region southcentralus
+==================================================================
+  FLAT RECURRING METERS -- bill while the thing exists (380)
+  --------------------------------------------------------------
+    ack  720.00000 1/Day      eDTUs                                SQL Database  [46 tiers]
+
+  FLAT RECURRING METERS -- bill while the thing exists (380)
+  --------------------------------------------------------------
+    ack  720.00000 1/Day      eDTUs                                SQL Database  [46 tiers]
+    ack   29.22576 1 Hour     vCore                                SQL Database  [93 tiers]
+    ack    8.76768 1 Hour     Zone Redundancy vCore                SQL Database  [14 tiers]
+    ack    0.45351 1 Hour     1 vCore                              SQL Database
+    ... 368 more, every one of them acknowledged in meters.json
+
+  OK -- every flat recurring meter is acknowledged in meters.json.
+  This says what CAN be billed. It is not an estimate, and it is
+  not the cost of the week. Read that from the invoice after
+
+# The portal has no surface that enumerates the meters a service can bill:
+# the pricing calculator prices a configuration you describe to it, which is
+# the opposite question. That is why this one figure is a terminal capture.
+#
+# vCore at 0.219192/hour is the meter this week lives on, and it is charged
+# once for the primary and again for the geo-secondary -- 0.876768/hour for
+# the pair at the 2-vCore Hyperscale minimum.
+#
+# The DTU family is 380 meters of nothing: Hyperscale exists only in the
+# vCore model, so choosing the tier rules the whole purchasing model out.

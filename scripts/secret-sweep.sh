@@ -17,7 +17,7 @@ SWEEP_ALL=0
 
 # Files that are SUPPOSED to hold identifiers. They are gitignored; sweeping
 # them would report a failure on every run and train you to ignore this script.
-EXPECTED_TO_HOLD_SECRETS='(scripts/secret-sweep\.sh$|terraform\.tfvars$|SESSION_CONTEXT\.md$|SESSION_ARCHIVE\.md$|docs/HIERARCHY\.md$|docs/SETUP\.md$|docs/INVENTORY\.md$|\.log$|/\.terraform/)'
+EXPECTED_TO_HOLD_SECRETS='(scripts/secret-sweep\.sh$|terraform\.tfvars$|SESSION_CONTEXT\.md$|SESSION_ARCHIVE\.md$|docs/HIERARCHY\.md$|docs/SETUP\.md$|docs/INVENTORY\.md$|\.log$|\.log\..*$|/logs/|/\.terraform/)'
 
 if git rev-parse --git-dir >/dev/null 2>&1 && [[ $SWEEP_ALL -eq 0 ]]; then
   # What git tracks or would track — exactly what a push would publish.
