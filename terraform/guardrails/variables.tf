@@ -57,3 +57,33 @@ variable "max_sql_vcores" {
     out to be.
   EOT
 }
+
+variable "allowed_sql_sku_names" {
+  type = list(string)
+
+  default = [
+    # The COMPOSITE names clients actually send. az sql db create and azurerm
+    # both put the whole thing in sku.name -- "HS_Gen5_4" -- and ARM splits it
+    # into name plus capacity only AFTER policy has evaluated the request.
+    "HS_Gen5_1", "HS_Gen5_2",
+    "GP_Gen5_1", "GP_Gen5_2",
+    "GP_S_Gen5_1", "GP_S_Gen5_2",
+    # The BARE family names ARM stores, and that an explicit request may send
+    # alongside its own capacity field. Those requests are caught by the
+    # capacity half of the rule instead, so these must be allowed here or a
+    # legitimate 2-vCore ARM template would be denied.
+    "HS_Gen5", "GP_Gen5", "GP_S_Gen5",
+  ]
+
+  description = <<-EOT
+    Every SKU name a request is allowed to name directly.
+
+    Measured 2026-12-07: a policy matching only `sku.capacity` denies an
+    explicit ARM request and lets `az sql db create --capacity 4` straight
+    through, because the CLI sends `{"sku":{"name":"HS_Gen5_4"}}` and nothing
+    else. Azure Policy cannot read the number out of that string, so the
+    composite names have to be listed.
+
+    Adding a tier means adding BOTH spellings.
+  EOT
+}

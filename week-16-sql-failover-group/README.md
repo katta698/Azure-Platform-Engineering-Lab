@@ -86,15 +86,45 @@ the week is the listener string being byte-identical before and after while the
 | Roles | South Central US `Primary`, Central US `Secondary` |
 | Listener CNAME names the primary region | `cr12.southcentralus1-a.control...` |
 | Firewall | one rule, and no *allow all Azure services* |
-| **4 vCores refused by the guardrail** | **NOT DENIED — the policy is not applied** |
+| **4 vCores refused by the guardrail** | **NOT DENIED at the time** — see below |
 | 2 vCores allowed through the same policy | `orders` |
 
-**The one failure is honest and unresolved.** The management-group guardrail
-could not be applied in this session, so the negative half of the pair did not
-fire: a 4-vCore database was created rather than refused, and `validate.sh`
-deleted it and said so. The positive half passed. A deny tested only one way
-proves nothing — which is the week 14 lesson this guardrail exists to encode —
-so the control is reported as untested rather than as working.
+**The guardrail failure was real, and chasing it found a better bug.** The
+policy could not be applied while the week was live. Applied afterwards against
+a throwaway logical server (a server with no database has no compute charge),
+it still let `az sql db create --capacity 4` straight through — while refusing
+the identical request sent as raw ARM.
+
+The reason is the request body:
+
+```
+az rest PUT  {"sku":{"name":"HS_Gen5","family":"Gen5","capacity":4}}   DENIED
+az sql db create --capacity 4  ->  {"sku":{"name":"HS_Gen5_4"}}        ALLOWED
+```
+
+**The CLI never sends `sku.capacity`.** It sends the composite name and ARM
+expands it into name plus capacity *after* policy has evaluated the request, so
+a rule written against `sku.capacity` has nothing to read. Terraform's azurerm
+provider sends the same composite form — which means this guardrail would not
+have stopped an 8-vCore database created by the very tool this lab deploys
+with.
+
+This is week 14's lesson inverted. There the allowlist used the composite name
+while ARM *stores* the split form. Here the rule used the split form while
+clients *send* the composite one. **A guardrail has to match the shape of the
+request, and for Azure SQL there are two of them.**
+
+The policy now tests both, and all three cases are measured:
+
+| Request | Result |
+| --- | --- |
+| `az sql db create --capacity 4` → `HS_Gen5_4` | **denied** |
+| raw ARM `sku.capacity: 4` | **denied** |
+| `az sql db create --capacity 2` → `HS_Gen5_2` | **created** |
+
+One more Azure constraint found on the way: adding a parameter to an existing
+policy definition fails with `InvalidPolicyParameterUpdate` unless the new
+parameter carries a `defaultValue`.
 
 ## The failover, measured twice
 

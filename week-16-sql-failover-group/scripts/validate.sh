@@ -107,25 +107,42 @@ check "no 'allow all Azure services' rule" "0" \
   "$(az sql server firewall-rule list -g "$RG_P" -s "$SRV_P" --query "length([?startIpAddress=='0.0.0.0'])" -o tsv 2>/dev/null | tr -d "$CR")"
 
 echo
-echo "== the guardrail, as a PAIR"
-# Negative half: a 4-vCore database must be refused by the management-group
-# policy -- not by a quota, and not by a typo in the command.
+echo "== the guardrail, as a PAIR -- and in BOTH request shapes"
+# A policy evaluates the REQUEST, and clients write it two different ways.
+# Measured 2026-12-07: a rule matching only sku.capacity denies an explicit
+# ARM request and lets `az sql db create --capacity 4` straight through,
+# because the CLI sends {"sku":{"name":"HS_Gen5_4"}} and nothing else. Both
+# shapes are tested here or the gate proves half of what it claims.
 out=$(az sql db create -g "$RG_P" -s "$SRV_P" -n guardrail-probe \
       --edition Hyperscale --family Gen5 --capacity 4 \
       --backup-storage-redundancy Local 2>&1)
 if echo "$out" | grep -qiE "RequestDisallowedByPolicy|disallowed by policy"; then
-  printf '  PASS  %-52s %s\n' "4 vCores refused by lab-deny-large-sql-dbs" "denied"
+  printf '  PASS  %-52s %s\n' "4 vCores refused (composite name HS_Gen5_4)" "denied"
   pass=$((pass+1))
 else
-  printf '  FAIL  %-52s %s\n' "4 vCores refused by lab-deny-large-sql-dbs" "NOT DENIED"
+  printf '  FAIL  %-52s %s\n' "4 vCores refused (composite name HS_Gen5_4)" "NOT DENIED"
   fail=$((fail+1))
-  # If it was created rather than denied, it is billing at twice this week's
-  # rate. Say so loudly and remove it.
   if az sql db show -g "$RG_P" -s "$SRV_P" -n guardrail-probe >/dev/null 2>&1; then
     echo "        THE PROBE WAS CREATED AND IS BILLING AT 4 vCores. Deleting it."
     az sql db delete -g "$RG_P" -s "$SRV_P" -n guardrail-probe --yes >/dev/null 2>&1
     echo "        deleted."
   fi
+fi
+
+SUB=$(az account show --query id -o tsv | tr -d "$CR")
+cat > "$PWD/.probe-body.json" <<'JSON'
+{"location":"southcentralus","sku":{"name":"HS_Gen5","tier":"Hyperscale","family":"Gen5","capacity":4},"properties":{"requestedBackupStorageRedundancy":"Local"}}
+JSON
+out=$(az rest --method put --body "@$PWD/.probe-body.json" \
+      --url "https://management.azure.com/subscriptions/$SUB/resourceGroups/$RG_P/providers/Microsoft.Sql/servers/$SRV_P/databases/guardrail-probe-explicit?api-version=2023-08-01" 2>&1)
+rm -f "$PWD/.probe-body.json"
+if echo "$out" | grep -qiE "RequestDisallowedByPolicy|disallowed by policy"; then
+  printf '  PASS  %-52s %s\n' "4 vCores refused (explicit sku.capacity)" "denied"
+  pass=$((pass+1))
+else
+  printf '  FAIL  %-52s %s\n' "4 vCores refused (explicit sku.capacity)" "NOT DENIED"
+  fail=$((fail+1))
+  az sql db delete -g "$RG_P" -s "$SRV_P" -n guardrail-probe-explicit --yes >/dev/null 2>&1
 fi
 # Positive half: the week's own database exists under the same policy.
 check "2 vCores allowed through the same policy" "$DB" \

@@ -135,13 +135,7 @@ resource "azurerm_management_group_policy_assignment" "workspace_sku" {
 # the same pair at 16 vCores would be 6.43/hour, and nothing in the request
 # looks different.
 #
-# The condition is on CAPACITY, not on sku.name, and that is week 14's lesson
-# spent once. There the allowlist held `GP_Standard_D2ds_v5` -- the composite
-# form Terraform accepts -- while ARM stores sku.name and the tier separately,
-# so the list matched nothing and the policy denied every server including the
-# week's own. ARM splits a SQL SKU the same way: `HS_Gen5_2` arrives as
-# name HS_Gen5, family Gen5, capacity 2. An integer comparison cannot drift
-# apart from the string the caller wrote.
+# It matches BOTH spellings of a SKU, and the reason is in the rule below.
 resource "azurerm_policy_definition" "sql_db_capacity" {
   name                = "lab-deny-large-sql-dbs"
   policy_type         = "Custom"
@@ -149,11 +143,42 @@ resource "azurerm_policy_definition" "sql_db_capacity" {
   display_name        = "Lab guardrail: SQL databases stay at or below 2 vCores"
   management_group_id = local.mg
 
+  # TWO shapes, because a policy evaluates the REQUEST and clients do not all
+  # write it the same way. Measured 2026-12-07 against a live assignment:
+  #
+  #   az rest PUT  {"sku":{"name":"HS_Gen5","family":"Gen5","capacity":4}}  DENIED
+  #   az sql db create --capacity 4 -> {"sku":{"name":"HS_Gen5_4"}}         ALLOWED
+  #
+  # The CLI sends only the COMPOSITE name and ARM expands it into name plus
+  # capacity after evaluation, so `sku.capacity` is absent at decision time and
+  # a rule written against it alone cannot fire. Terraform's azurerm sends the
+  # same composite form.
+  #
+  # This is week 14's lesson inverted. There the allowlist used the composite
+  # name while ARM STORES the split form. Here the rule used the split form
+  # while clients SEND the composite one. A guardrail has to match the shape of
+  # the request, and for Azure SQL there are two of them.
   policy_rule = jsonencode({
     if = {
       allOf = [
         { field = "type", equals = "Microsoft.Sql/servers/databases" },
-        { field = "Microsoft.Sql/servers/databases/sku.capacity", greater = "[parameters('maxVcores')]" }
+        {
+          anyOf = [
+            # the explicit form: ARM templates, az rest, anything that states
+            # capacity as its own field
+            { field = "Microsoft.Sql/servers/databases/sku.capacity", greater = "[parameters('maxVcores')]" },
+            # the composite form: the CLI and azurerm. Nothing in the request
+            # says "4", so the only lever is the NAME, and the only sound way
+            # to read a name is an allowlist -- policy cannot do arithmetic on
+            # a string.
+            {
+              allOf = [
+                { field = "Microsoft.Sql/servers/databases/sku.name", exists = "true" },
+                { not = { field = "Microsoft.Sql/servers/databases/sku.name", in = "[parameters('allowedSkuNames')]" } }
+              ]
+            }
+          ]
+        }
       ]
     }
     then = { effect = "deny" }
@@ -161,6 +186,19 @@ resource "azurerm_policy_definition" "sql_db_capacity" {
 
   parameters = jsonencode({
     maxVcores = { type = "Integer", metadata = { displayName = "Maximum vCores per database" } }
+    # A defaultValue is MANDATORY here, not a nicety: Azure refuses to add a
+    # parameter to an existing definition without one --
+    # `InvalidPolicyParameterUpdate: New parameters may be added to a policy
+    # only if they have a default value`. Measured 2026-12-07 updating this
+    # very definition.
+    allowedSkuNames = {
+      type         = "Array"
+      defaultValue = var.allowed_sql_sku_names
+      metadata = {
+        displayName = "SKU names a request may name directly"
+        description = "Both spellings: the composite names clients send, and the bare family names ARM stores."
+      }
+    }
   })
 }
 
@@ -169,5 +207,8 @@ resource "azurerm_management_group_policy_assignment" "sql_db_capacity" {
   display_name         = "Lab guardrail: SQL databases stay at or below 2 vCores"
   management_group_id  = local.mg
   policy_definition_id = azurerm_policy_definition.sql_db_capacity.id
-  parameters           = jsonencode({ maxVcores = { value = var.max_sql_vcores } })
+  parameters = jsonencode({
+    maxVcores       = { value = var.max_sql_vcores }
+    allowedSkuNames = { value = var.allowed_sql_sku_names }
+  })
 }
