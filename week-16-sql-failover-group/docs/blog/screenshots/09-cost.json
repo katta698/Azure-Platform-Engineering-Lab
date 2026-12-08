@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "$3.09 measured, against $2.41 predicted in meters.json before deployment",
+    "Central US, the geo-secondary's region: $1.76 -- MORE than the primary's",
+    "South Central US, where the database was created: $1.33"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        676,
+        810
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        2911,
+        1055
+      ],
+      "arrow": "left"
+    },
+    {
+      "n": 3,
+      "at": [
+        2911,
+        1111
+      ],
+      "arrow": "left"
+    }
+  ]
+}

@@ -23,6 +23,14 @@ Rates read from the retail price API on 2026-12-06:
 | Storage | $0.12 and $0.10 per GB/month, billed on actual allocation from a 10 GB floor |
 | Backup | LRS at $0.096/GB/month, chosen over the RA-GRS default at $0.24 |
 
+**Measured: $3.0880**, read from Cost Management on 2026-12-07 for a build
+window of roughly three hours, against **$2.41 predicted** before anything was
+created. Central US $1.7618, South Central US $1.3262, storage $0.0194 across
+both regions — 8 and 6 vCore-hours at $0.219192 each. The secondary's region
+billed more vCore-hours than the primary's despite existing for less wall
+clock; hour-boundary rounding is the likely explanation and the billing rows
+do not prove it, so it is recorded as unexplained.
+
 **What runs continuously: nothing.** `scripts/cleanup.sh` destroys the week and
 then asks Azure, **in both regions**, what is left.
 
