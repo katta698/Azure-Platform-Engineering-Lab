@@ -93,3 +93,14 @@ would be wrong. A node with no `icon` in its spec gets that treatment.
 
 To add an icon: take it from the official download, copy it unmodified, add
 the mapping above. Do not edit the SVG.
+
+Added 2026-12-08 for week 16 (Azure SQL), from Azure_Public_Service_Icons_V25.zip
+-- the package the icons page serves today, one major later than the V24 the
+set above came from. Same terms, same do's and don'ts, copied byte-for-byte:
+
+    sql-database.svg         10130-icon-service-SQL-Database.svg
+    sql-server.svg           10132-icon-service-SQL-Server.svg
+
+Week 16's diagram shipped with no icons at all because neither existed here,
+and the rule against borrowing another product's glyph ruled out the
+PostgreSQL icon sitting next to them. Jay asked why, which is how it was found.

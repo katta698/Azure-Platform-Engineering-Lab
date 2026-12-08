@@ -1,6 +1,6 @@
 {
   "title": "Week 16 \u2014 one connection string, two regions",
-  "alt": "Architecture diagram. A client on the left holds a single connection string naming a failover group listener, not a server. The listener is a DNS CNAME with a 30 second time to live. On the right, two Azure regions: South Central US holds an Azure SQL logical server with Entra-only authentication and the orders database on the Hyperscale tier at 2 vCores, currently in the primary role; North Central US holds a second logical server, configured identically, and a geo-replica of the same database in the secondary role. The two databases replicate continuously. The listener currently resolves to the South Central US server; after a customer-managed failover it resolves to the North Central US server instead, and the client's connection string does not change. Compute is billed per replica, so both regions charge.",
+  "alt": "Architecture diagram. A client on the left holds a single connection string naming a failover group listener, not a server. The listener is a DNS CNAME with a 30 second time to live. On the right, two Azure regions: South Central US holds an Azure SQL logical server with Entra-only authentication and the orders database on the Hyperscale tier at 2 vCores, currently in the primary role; Central US holds a second logical server, configured identically, and a geo-replica of the same database in the secondary role. The two databases replicate continuously. The listener currently resolves to the South Central US server; after a customer-managed failover it resolves to the Central US server instead, and the client's connection string does not change. Compute is billed per replica, so both regions charge.",
   "width": 980,
   "height": 400,
   "groups": [
@@ -16,7 +16,7 @@
     {
       "id": "ncus",
       "style": "logical",
-      "label": "North Central US",
+      "label": "Central US",
       "x": 660,
       "y": 60,
       "w": 290,
@@ -43,28 +43,32 @@
       "label": "Logical server \u2014 Entra-only, no SQL login",
       "x": 475,
       "y": 150,
-      "w": 190
+      "w": 190,
+      "icon": "sql-server.svg"
     },
     {
       "id": "db_p",
       "label": "orders \u2014 Hyperscale 2 vCore, PRIMARY",
       "x": 475,
       "y": 262,
-      "w": 190
+      "w": 190,
+      "icon": "sql-database.svg"
     },
     {
       "id": "srv_s",
       "label": "Logical server \u2014 Entra-only, no SQL login",
       "x": 805,
       "y": 150,
-      "w": 190
+      "w": 190,
+      "icon": "sql-server.svg"
     },
     {
       "id": "db_s",
       "label": "orders \u2014 geo-replica, SECONDARY",
       "x": 805,
       "y": 262,
-      "w": 190
+      "w": 190,
+      "icon": "sql-database.svg"
     }
   ],
   "edges": [
