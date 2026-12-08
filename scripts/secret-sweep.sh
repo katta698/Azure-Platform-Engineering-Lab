@@ -155,6 +155,21 @@ if ! python "$(dirname "$0")/check_figure_annotations.py"; then
   exit 1
 fi
 
+if ! python "$(dirname "$0")/check_figure_plan_complete.py"; then
+  echo
+  echo "A FIGURE PLAN DOES NOT DECLARE THE EVIDENCE THE WEEK OWES."
+  echo "An omitted slot is invisible to every other gate -- that is how week 16"
+  echo "shipped with no apply figure and passed all of them."
+  exit 1
+fi
+
+if ! python "$(dirname "$0")/check_figures_published.py"; then
+  echo
+  echo "A FIGURE IS COMMITTED AND APPEARS IN NO POST."
+  echo "Weeks 12-14 each captured an apply and left it in the repo."
+  exit 1
+fi
+
 if ! python "$(dirname "$0")/check_root_readme_current.py"; then
   echo ""
   echo "ROOT README ROADMAP IS STALE — do not push."

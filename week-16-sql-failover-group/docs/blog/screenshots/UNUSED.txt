@@ -33,3 +33,22 @@
     is the same evidence in a form that cannot be mistaken for a screenshot.
     The fix is the same tool change slot 05 needs: a way to click a selector
     rather than a string.
+
+12-hcp-state.png
+    RETIRED 2026-12-08, the day it was declared.
+
+    HCP Terraform authenticates a headless browser by replaying one persistent
+    cookie, `_atlas_session_data` -- but HCP ROTATES that value as the live
+    session is used, so the saved snapshot (29 October) is stale and the
+    capture lands on a sign-in page. The guard refused it rather than saving a
+    picture of a login form, which is the one thing this lab has shipped
+    before.
+
+    Refreshing it needs a human sign-in. The week's deployment evidence is
+    carried by slot 11, the apply itself, which is the figure that was
+    actually being asked for.
+
+    Worth saying plainly: HCP holds this week's STATE and ran no jobs --
+    execution mode is local, runs = 0, confirmed through the API today. So
+    there was never an HCP "run" to photograph for this week. What a capture
+    would have shown is the workspace holding 8 resources.

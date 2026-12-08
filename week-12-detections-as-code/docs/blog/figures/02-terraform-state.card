@@ -1,5 +1,5 @@
-title: What the week actually created
-subtitle: week-12-detections-as-code — terraform state after apply, 7 resources
+title: What the week created, read back from state
+subtitle: week-12-detections-as-code — 7 resources
 width: 1000
 ---
 $ terraform state list

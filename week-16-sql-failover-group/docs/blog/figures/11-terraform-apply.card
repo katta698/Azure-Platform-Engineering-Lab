@@ -1,0 +1,29 @@
+title: The apply itself, 8 resources across two regions
+subtitle: week-16 — the failover group took 9m17s of it, seeding the geo-secondary before replication starts
+width: 1060
+---
+$ terraform apply wk16.tfplan
+
+Plan: 8 to add, 0 to change, 0 to destroy.
+
+azurerm_resource_group.partner: Creation complete after 26s
+azurerm_resource_group.primary: Creation complete after 27s
+azurerm_mssql_server.partner: Creation complete after 1m19s
+azurerm_mssql_firewall_rule.client_partner[0]: Creation complete after 1s
+azurerm_mssql_server.primary: Creation complete after 1m34s
+azurerm_mssql_firewall_rule.client_primary[0]: Creation complete after 1s
+azurerm_mssql_database.orders: Creation complete after 6m6s
+azurerm_mssql_failover_group.orders: Creation complete after 9m17s
+
+Apply complete! Resources: 8 added, 0 changed, 0 destroyed.
+
+# Resource IDs are cut from each line on purpose: they carry the subscription
+# GUID, and secret-sweep.sh greps text -- it cannot see inside a PNG. A figure
+# is the one artefact where a leak has no gate behind it.
+#
+# This figure was missing for weeks because the figure PLAN never declared a
+# slot for it. Every gate here validates the slots a plan declares; none asked
+# whether the plan was complete. check_figure_plan_complete.py now does.
+#
+# The portal shows resources after the fact. It has no surface that shows a
+# deployment happening, which is why this one is a terminal capture.
