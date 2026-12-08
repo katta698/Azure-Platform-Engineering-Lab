@@ -14,3 +14,22 @@
 
     The capture tool needs a way to click a selector rather than a string
     before this figure is possible. That is a tool change, not a lab change.
+
+10-policy-denied.png
+    RETIRED 2026-12-07, the same day it was declared.
+
+    The Activity Log DOES hold the evidence -- `az monitor activity-log list`
+    returns two `'deny' Policy action.` entries, one for the CLI's composite
+    request and one for the explicit ARM one. So this is not a case of the
+    console being unable to show it.
+
+    It is a case of the capture tool being unable to REACH it: the blade opens
+    on its filter bar with a subscription selector that has to be driven before
+    any row renders, and --click-text cannot address those controls. Two
+    attempts, both refused by the --expect guard rather than saved as an empty
+    filter bar.
+
+    The post carries the denial as the API's own response text instead, which
+    is the same evidence in a form that cannot be mistaken for a screenshot.
+    The fix is the same tool change slot 05 needs: a way to click a selector
+    rather than a string.
