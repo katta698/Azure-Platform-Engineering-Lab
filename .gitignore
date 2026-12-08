@@ -45,6 +45,7 @@ __pycache__/
 
 # Script run logs — these contain role assignment IDs
 *.log
+*.tfplan
 *.log.*
 **/logs/
 
