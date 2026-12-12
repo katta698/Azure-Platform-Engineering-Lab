@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is gitignored.
+tenant_id       = "00000000-0000-0000-0000-000000000000"
+subscription_id = "00000000-0000-0000-0000-000000000000" # sub-lab-dev
+
+# deploy.sh supplies this from `az ad signed-in-user show` -- it is an object
+# ID, so it is derived rather than committed. Without it the apply creates the
+# store and then fails on the first key, because control-plane Owner does not
+# grant data-plane write.
+# deployer_object_id = "00000000-0000-0000-0000-000000000000"
+
+# config_sku = "free"   # standard is 1.20/day and bills for existing

@@ -52,7 +52,7 @@ notice if this did not exist?**
 | [Week 14](./week-14-postgres-no-passwords) | A database with **no password anywhere** — private, HA, and a failover measured at 27.57s | PostgreSQL Flexible Server, Private Endpoint, Private DNS, Entra auth, NAT Gateway | 🔨 Built, post pending |
 | [Week 15](./week-15-golden-path) | The golden path — code to running, **without a platform engineer in the loop** and no secret at any handoff | Container Apps, Container Registry, GitHub Actions + OIDC, managed identity | 🔨 Built, post pending |
 | [Week 16](./week-16-sql-failover-group) | One connection string, two regions — a geo-failover **actually performed**, with the write window measured | Azure SQL Hyperscale, Failover Groups, Entra-only auth | 🔨 Built, post pending |
-| Week 17 | Config without redeploy, and **no secret in any repo** | Key Vault, App Configuration, managed identity references | 📅 Planned |
+| [Week 17](./week-17-config-without-redeploy) | Change a setting, the app changes — **no rebuild, no redeploy, same revision** | App Configuration, Key Vault references, managed identity, Container Apps | 🔨 Built, post pending |
 | Week 18 | Answer "**which team spent this?**" | Cost Management, budgets, tag policy, exports | 📅 Planned |
 | Week 19 | A backup nobody has restored is a hypothesis — **perform the restore** | Backup Vault, PostgreSQL point-in-time restore | 📅 Planned |
 
