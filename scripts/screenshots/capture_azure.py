@@ -500,6 +500,14 @@ def main() -> None:
     ap.add_argument("--self-test", action="store_true",
                     help="Check the redaction rules without opening a browser")
     ap.add_argument("--expect", default="", help="Text that must be visible before saving")
+    ap.add_argument("--click", action="append", default=[], metavar="TARGET",
+                    help="Click this before capturing. Repeatable, clicked in "
+                         "order. A plain string matches visible TEXT; prefix "
+                         "with 'css=' or 'role=' to address a control that has "
+                         "no text -- a row's ellipsis menu, a filter dropdown. "
+                         "Week 16 lost two figures to text-only matching: the "
+                         "failover dialog sits behind an unlabelled glyph and "
+                         "the Activity Log behind a filter bar.")
     ap.add_argument("--click-text", action="append", default=[],
                     help="Click this text before capturing. Repeatable, and "
                          "clicked in order: portal menus nest, so reaching "
@@ -747,11 +755,20 @@ def main() -> None:
                 # opens on "Policies to remediate", so capturing it without a click
                 # yields a screenshot of the wrong tab that looks entirely plausible
                 # -- it is a real blade with real rows, just not the one asked for.
-                for wanted in args.click_text:
+                for wanted in (args.click_text + args.click):
                     clicked = False
                     for frame in frames(page):
                         try:
-                            target = frame.get_by_text(wanted, exact=False)
+                            if wanted.startswith("css="):
+                                target = frame.locator(wanted[4:])
+                            elif wanted.startswith("role="):
+                                # role=button[name=More] -> get_by_role
+                                spec = wanted[5:]
+                                role, _, name = spec.partition("[name=")
+                                target = (frame.get_by_role(role, name=name.rstrip("]"))
+                                          if name else frame.get_by_role(role))
+                            else:
+                                target = frame.get_by_text(wanted, exact=False)
                         except Exception:
                             continue
                         for i in range(min(target.count(), 6)):
