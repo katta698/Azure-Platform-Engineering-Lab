@@ -1,0 +1,24 @@
+{
+  "legend": [
+    "the flag, on -- flags have their own screen and their own namespace",
+    "no label, so every environment reading this store sees it"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        1449,
+        1008
+      ],
+      "arrow": "below"
+    },
+    {
+      "n": 2,
+      "at": [
+        1101,
+        1008
+      ],
+      "arrow": "above"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "the reference's content type: keyvaultref+json, so the store holds a pointer",
+    "both labelled values, dev and prod, in the same store",
+    "Apply -- and nothing redeploys"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        2400,
+        497
+      ],
+      "arrow": "below"
+    },
+    {
+      "n": 2,
+      "at": [
+        2000,
+        762
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        1408,
+        1735
+      ],
+      "arrow": "above"
+    }
+  ]
+}

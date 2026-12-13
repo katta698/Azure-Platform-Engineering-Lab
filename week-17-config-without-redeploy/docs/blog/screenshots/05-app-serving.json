@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "the title, read from App Configuration when the page was requested",
+    "the revision serving it -- compare this with figure 07",
+    "the secret, resolved from Key Vault by the app's own identity"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        650,
+        150
+      ],
+      "arrow": "below"
+    },
+    {
+      "n": 2,
+      "at": [
+        460,
+        487
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        440,
+        710
+      ],
+      "arrow": "right"
+    }
+  ]
+}

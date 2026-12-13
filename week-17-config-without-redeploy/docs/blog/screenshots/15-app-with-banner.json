@@ -1,0 +1,24 @@
+{
+  "legend": [
+    "the banner the feature flag controls, now rendering",
+    "still the same revision -- a flag is a config change, not a deployment"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        500,
+        300
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        460,
+        560
+      ],
+      "arrow": "right"
+    }
+  ]
+}

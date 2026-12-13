@@ -56,6 +56,7 @@ check() {
          | grep -vE 'XXXX-XXXX-XXX-XXX' \
          | grep -vE 'your-email@example\.com' \
          | grep -viE 'deadbeef-dead-4bee-8dea-dbeefdeadbee' \
+         | grep -vE '(password|pwd)[^:=]*: (Creating|Creation|Destroying|Destruction|Modifying|Refreshing|Still|Read)' \
          | grep -vE '/providers/Microsoft\.Authorization/(policy(Set)?Definitions|roleDefinitions)/'          | grep -vE "$PUBLIC_BUILTIN_GUIDS"          | grep -vE '^scripts/diagram-icons/[^:]+\.svg:[0-9]+:.*(id="|url\(#|href="#)(uuid-)?[0-9a-fA-F]{8}-')
   if [[ -n "$hits" ]]; then
     echo ""
@@ -102,6 +103,11 @@ check "MCA billing profile / invoice section names" \
 # Personal email. The lab's public files use your-email@example.com.
 check "personal email addresses" \
   '[a-zA-Z0-9._%+-]+@(gmail|outlook|hotmail|yahoo)\.com'
+
+# Terraform's own progress lines read `azurerm_key_vault_secret.db_password:
+# Creation complete after 1s`. The word after the colon is Terraform's, not a
+# credential, and the apply FIGURE is built from those logs. Filtered by the
+# verb that follows, which a real secret value would never be.
 
 # A credential VALUE, not a mention of one. Documentation legitimately names
 # ARM_CLIENT_SECRET in order to say that it is never set; matching the bare token

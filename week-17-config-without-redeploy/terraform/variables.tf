@@ -54,3 +54,23 @@ variable "deployer_object_id" {
     deploy.sh reads it from `az ad signed-in-user show`.
   EOT
 }
+
+variable "bootstrap_image" {
+  type    = string
+  default = "mcr.microsoft.com/k8se/quickstart:latest"
+
+  description = <<-EOT
+    The image the app starts life with, and the one thing here Terraform is
+    not the source of truth for.
+
+    Measured the hard way 2026-12-12: pointing a new container app at
+    `<registry>/orders:bootstrap` fails to provision with
+    `MANIFEST_UNKNOWN: manifest tagged by "bootstrap" is not found`. The
+    platform cannot create an app around an image nobody has pushed yet, and
+    the image cannot be pushed to a registry the plan has not created. A
+    public image from MCR breaks the circle; `ignore_changes` on the image
+    then leaves the real tag alone.
+
+    Week 15 solved this the same way. I wrote the circular version anyway.
+  EOT
+}

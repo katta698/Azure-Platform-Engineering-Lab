@@ -1,0 +1,31 @@
+11-labels-dev-prod.png
+    RETIRED 2026-12-12, after capture and before teardown.
+
+    It was declared so a reader could see labels -- the same key holding a
+    different value per environment. The capture works, and it is the SAME
+    SCREEN as slot 04 with one row highlighted: 289 KB each, differing only
+    in a selection.
+
+    Figure 04 already shows both labelled rows -- "DEV - safe to break"
+    against label dev, "PRODUCTION - change nothing by hand" against prod --
+    so the labels get a numbered callout there instead. One screen, two
+    lessons, no near-duplicate in the post.
+
+    The thing that would have earned its own figure is the label FILTER in
+    use, showing an app's view of the store. The portal's label picker is a
+    dropdown the capture tool could not drive to a selection; that is the
+    same selector-clicking gap that cost two figures in week 16, now partly
+    fixed and still not enough for this control.
+
+14-revision-history.png
+    RETIRED 2026-12-12, before teardown.
+
+    App Configuration does keep the history -- seven days on Free, thirty on
+    Standard -- and the portal exposes it through Restore and Compare. Neither
+    blade is reachable by the capture tool: the row-level History action sits
+    behind an unlabelled menu, and the Restore blade is not at the obvious
+    deep link.
+
+    It was the figure I said first I would drop if fourteen was too many, so
+    dropping it costs the post least. The post states the retention numbers in
+    prose instead.

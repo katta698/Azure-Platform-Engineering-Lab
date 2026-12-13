@@ -1,0 +1,24 @@
+{
+  "legend": [
+    "the new value, live",
+    "the SAME revision as figure 05 -- nothing was rebuilt, pushed or restarted"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        650,
+        150
+      ],
+      "arrow": "below"
+    },
+    {
+      "n": 2,
+      "at": [
+        460,
+        487
+      ],
+      "arrow": "right"
+    }
+  ]
+}

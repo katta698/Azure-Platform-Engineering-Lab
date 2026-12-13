@@ -33,7 +33,7 @@ resource "azurerm_container_app" "app" {
   template {
     container {
       name   = "orders"
-      image  = "${azurerm_container_registry.acr.login_server}/orders:bootstrap"
+      image  = var.bootstrap_image
       cpu    = 0.25
       memory = "0.5Gi"
 

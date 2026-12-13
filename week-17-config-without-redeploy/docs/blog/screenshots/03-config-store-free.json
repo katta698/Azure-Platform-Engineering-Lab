@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "pricing tier Free -- Standard is $1.20/day and bills for existing",
+    "what Free does not get: no soft delete, no purge protection, no geo-replication",
+    "63 requests so far, against the 1,000-a-day Free ceiling"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        2210,
+        588
+      ],
+      "arrow": "below"
+    },
+    {
+      "n": 2,
+      "at": [
+        2102,
+        645
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        838,
+        1867
+      ],
+      "arrow": "right"
+    }
+  ]
+}

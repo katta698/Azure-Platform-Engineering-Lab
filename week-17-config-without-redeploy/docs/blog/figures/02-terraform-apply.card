@@ -1,0 +1,50 @@
+title: The apply, across three attempts
+subtitle: week-17 — a provider that was not registered, then an image that did not exist yet
+width: 1060
+---
+$ bash scripts/deploy.sh
+
+# ATTEMPT 1 -- stopped at the config store.
+Error: creating Configuration Store: unexpected status 409 (409 Conflict)
+  MissingSubscriptionRegistration: The subscription is not registered to use
+  namespace 'Microsoft.AppConfiguration'.
+
+$ az provider register --namespace Microsoft.AppConfiguration --wait
+
+# ATTEMPT 2 -- stopped at the container app.
+Error: creating Container App: ContainerAppOperationError
+  Field 'template.containers.orders.image' is invalid:
+  MANIFEST_UNKNOWN: manifest tagged by "bootstrap" is not found
+
+# The registry cannot hold an image before the registry exists. A public
+# image from MCR breaks the circle; ignore_changes leaves the real tag alone.
+
+# ATTEMPT 3
+random_password.db: Creation complete after 0s
+azurerm_resource_group.lab: Creation complete after 25s
+azurerm_container_registry.acr: Creation complete after 17s
+azurerm_user_assigned_identity.app: Creation complete after 28s
+azurerm_role_assignment.app_pulls_image: Creation complete after 28s
+azurerm_container_app_environment.env: Creation complete after 2m4s
+azurerm_key_vault.kv: Creation complete after 2m29s
+azurerm_role_assignment.deployer_secrets[0]: Creation complete after 28s
+azurerm_key_vault_secret.db_password: Creation complete after 1s
+azurerm_role_assignment.app_reads_secrets: Creation complete after 42s
+azurerm_app_configuration.config: Creation complete after 43s
+azurerm_role_assignment.deployer_config[0]: Creation complete after 28s
+azurerm_role_assignment.app_reads_config: Creation complete after 29s
+azurerm_app_configuration_key.title_prod: Creation complete after 41s
+azurerm_app_configuration_feature.banner: Creation complete after 46s
+azurerm_app_configuration_key.db_password_ref: Creation complete after 46s
+azurerm_app_configuration_key.title: Creation complete after 47s
+azurerm_app_configuration_key.title_dev: Creation complete after 47s
+azurerm_container_app.app: Creation complete after 18s
+
+Apply complete! Resources: 1 added, 1 changed, 0 destroyed.
+
+# The portal has no surface that shows a deployment happening -- it shows
+# resources after the fact.
+#
+# Both failures were mine and both are now in the code: deploy.sh registers
+# the providers, and variables.tf explains the bootstrap image. Week 15 had
+# already solved the second one.

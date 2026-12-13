@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "access keys disabled: no connection string exists to leak",
+    "the toggle that does it -- Entra ID is always on, keys are conditional",
+    "ARM authentication mode is still Local; Pass-through is the recommended one"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        955,
+        506
+      ],
+      "arrow": "below"
+    },
+    {
+      "n": 2,
+      "at": [
+        613,
+        773
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        1087,
+        1105
+      ],
+      "arrow": "right"
+    }
+  ]
+}

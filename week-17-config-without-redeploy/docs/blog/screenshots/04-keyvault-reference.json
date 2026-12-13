@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "the secret is a REFERENCE: the value is a vault URI, not a password",
+    "the same key twice, labelled dev and prod -- one store, every environment",
+    "an ordinary value, which is what figure 06 changes"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        1215,
+        828
+      ],
+      "arrow": "below"
+    },
+    {
+      "n": 2,
+      "at": [
+        1425,
+        957
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        1215,
+        1020
+      ],
+      "arrow": "below"
+    }
+  ]
+}

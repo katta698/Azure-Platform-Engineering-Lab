@@ -36,6 +36,19 @@ LABEL = os.environ.get("CONFIG_LABEL", "dev")
 CACHE_SECONDS = int(os.environ.get("CACHE_SECONDS", "10"))
 BUILD = os.environ.get("BUILD_SHA", "unknown")
 
+# Container Apps sets this itself on every revision. Putting it on the page
+# is what makes figures 05 and 07 a single piece of evidence: the value and
+# the revision that served it, in one screenshot. Split across two shots, a
+# reader has to take it on trust that nothing redeployed in between.
+# Container Apps injects this itself. Measured 2026-12-12: the name is
+# CONTAINER_APP_REVISION -- CONTAINER_APP_REVISION_NAME, which I wrote first,
+# renders as "unknown" and looks like a broken page rather than a wrong key.
+# Both are read so a rename upstream degrades to the other rather than to a
+# blank.
+REVISION = (os.environ.get("CONTAINER_APP_REVISION")
+            or os.environ.get("CONTAINER_APP_REVISION_NAME")
+            or "unknown")
+
 # AZURE_CLIENT_ID picks the user-assigned identity. There is no secret here
 # and no connection string: the endpoint is a URL, and the identity is what
 # authorises the read.
@@ -111,6 +124,7 @@ dt{{font-weight:600;margin-top:.8rem}}</style>
 {banner_html}
 <dl>
   <dt>Image build</dt><dd>{BUILD}</dd>
+  <dt>Revision serving this</dt><dd>{REVISION}</dd>
   <dt>Label this app reads</dt><dd>{LABEL}</dd>
   <dt>Secret</dt><dd>{secret_state}</dd>
 </dl>

@@ -41,7 +41,14 @@ FIRST_WEEK = 16
 # | 01 | `01-auth-blade.png` | console | what it proves | check |
 ROW = re.compile(r"^\|\s*(\d+)\s*\|\s*`([^`]+\.png)`\s*\|([^|]*)\|([^|]*)\|", re.M)
 
-CONSOLE = re.compile(r"console|portal", re.I)
+# "app page" counts as a visual capture, not a CLI one. The rule this gate
+# enforces is console-over-COMMAND: a terminal figure has to justify itself
+# because it could usually have been a screenshot of a screen. A screenshot of
+# the app's own page already IS a screen -- it is the thing being built -- and
+# demanding "why can the console not show this" of it is a category error.
+# Week 17 hit this with the refused secret: the app reports which step failed,
+# which is better evidence than a curl, and the gate asked it to apologise.
+CONSOLE = re.compile(r"console|portal|app page|browser", re.I)
 
 # The sentence rule 1 asks for. Deliberately a small set of literal phrasings:
 # a vaguer pattern would accept any mention of the word console and the rule
