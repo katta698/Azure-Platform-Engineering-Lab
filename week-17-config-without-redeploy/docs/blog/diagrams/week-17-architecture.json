@@ -1,0 +1,87 @@
+{
+  "title": "Week 17 \u2014 the app reads its settings; the vault keeps the one that matters",
+  "alt": "Architecture diagram. A container app runs in Azure with a user-assigned managed identity attached. On each request it reads its settings from an Azure App Configuration store on the Free tier, which holds an ordinary value, the same key labelled dev and prod, a feature flag, and a Key Vault reference whose value is a vault URI. The app then makes a second call to Azure Key Vault, using the same identity, to turn that reference into the actual secret. The identity holds App Configuration Data Reader on the store and Key Vault Secrets User on the vault, and nothing else. No connection string or password exists in the image, the repository or the config store.",
+  "width": 980,
+  "height": 450,
+  "groups": [
+    {
+      "id": "azure",
+      "style": "logical",
+      "label": "Azure",
+      "x": 300,
+      "y": 60,
+      "w": 650,
+      "h": 340
+    }
+  ],
+  "nodes": [
+    {
+      "id": "browser",
+      "label": "A request",
+      "x": 130,
+      "y": 180,
+      "w": 150
+    },
+    {
+      "id": "app",
+      "icon": "container-app.svg",
+      "label": "orders app \u2014 reads on each request",
+      "x": 470,
+      "y": 150,
+      "w": 190
+    },
+    {
+      "id": "id",
+      "icon": "managed-identity.svg",
+      "label": "User-assigned identity \u2014 two read roles",
+      "x": 470,
+      "y": 290,
+      "w": 190
+    },
+    {
+      "id": "cfg",
+      "icon": "app-configuration.svg",
+      "label": "App Configuration \u2014 Free, no access keys",
+      "x": 810,
+      "y": 150,
+      "w": 180
+    },
+    {
+      "id": "kv",
+      "icon": "key-vault.svg",
+      "label": "Key Vault \u2014 holds the only secret",
+      "x": 810,
+      "y": 290,
+      "w": 180
+    }
+  ],
+  "edges": [
+    {
+      "from": "browser",
+      "to": "app"
+    },
+    {
+      "from": "app",
+      "to": "cfg",
+      "label": "settings + a reference",
+      "label_at": [
+        640,
+        120
+      ]
+    },
+    {
+      "from": "app",
+      "to": "kv",
+      "label": "resolves the reference",
+      "label_at": [
+        640,
+        268
+      ]
+    },
+    {
+      "from": "id",
+      "to": "app",
+      "style": "dashed"
+    }
+  ]
+}

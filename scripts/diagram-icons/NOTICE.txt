@@ -104,3 +104,7 @@ set above came from. Same terms, same do's and don'ts, copied byte-for-byte:
 Week 16's diagram shipped with no icons at all because neither existed here,
 and the rule against borrowing another product's glyph ruled out the
 PostgreSQL icon sitting next to them. Jay asked why, which is how it was found.
+
+Added 2026-12-13 for week 17, same package (V25), copied byte-for-byte:
+
+    app-configuration.svg    10219-icon-service-App-Configuration.svg
