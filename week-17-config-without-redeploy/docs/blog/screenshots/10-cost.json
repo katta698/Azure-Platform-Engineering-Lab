@@ -1,0 +1,12 @@
+{
+  "legend": [
+    "The week's own resource group: $0.08 measured, against the under-$0.05 predicted in meters.json",
+    "Container Registry is all of it -- the Basic registry billed across two calendar days",
+    "App Configuration, the subject of the week, cost $0.00 on the Free tier"
+  ],
+  "marks": [
+    { "n": 1, "at": [2968, 1942], "arrow": "left" },
+    { "n": 2, "at": [1222, 1771], "arrow": "right" },
+    { "n": 3, "at": [1222, 1942], "arrow": "right" }
+  ]
+}
