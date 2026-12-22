@@ -1,0 +1,15 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is gitignored.
+tenant_id       = "00000000-0000-0000-0000-000000000000"
+subscription_id = "00000000-0000-0000-0000-000000000000" # sub-lab-dev
+
+# deploy.sh supplies this from `az ad signed-in-user show` -- it is an object
+# ID, so it is derived rather than committed. Without it the apply creates the
+# account and the containers, then fails on the first blob: shared access keys
+# are off, so the upload runs as your Entra identity, and subscription Owner
+# does not carry Storage Blob Data Contributor.
+# deployer_object_id = "00000000-0000-0000-0000-000000000000"
+
+# retention_days = 1
+#   One is Azure's minimum. It is ALSO how long the teardown waits, because
+#   this policy gets locked and a locked policy cannot be shortened or
+#   deleted. Raise it only if you want to keep the account that much longer.

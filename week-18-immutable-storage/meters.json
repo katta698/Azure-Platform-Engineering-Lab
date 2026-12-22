@@ -1,0 +1,65 @@
+{
+  "_comment": [
+    "Produced by: python scripts/price_check.py week-18-immutable-storage",
+    "Written before deployment. Committed so the charges this week accepted are public.",
+    "",
+    "The Storage service name in the retail API covers managed disks, Files,",
+    "queues, Data Box and Elastic SAN as well as blobs, so most of what it",
+    "returns is unreachable from a StorageV2 blob account. Those are",
+    "acknowledged as PATTERNS, and each pattern names the mechanism that makes",
+    "the shape unreachable -- a pinned argument or a resource type this week",
+    "does not declare -- never an intention.",
+    "",
+    "TWO METERS HERE BILL FOR EXISTING AND ATTACH TO A BLOB ACCOUNT, which is",
+    "the pair worth knowing about:",
+    "  Account Enabled (General Block Blob v2, Turbo LRS)   20.00 / MONTH",
+    "  Public Endpoint Standard Hour Enabled (Blob Features) 0.084 / HOUR, ~61/month",
+    "Neither is a disk and neither is exotic. Both are opt-in features on the",
+    "same kind of account this week creates.",
+    "",
+    "Blob storage itself, read 2026-12-22, southcentralus, LRS:",
+    "  Hot data stored       0.0184 / GB / month, first 50 TB (General Block Blob v2)",
+    "  Write operations    0.00036 / 10,000",
+    "  Read operations     0.00036 / 10,000",
+    "This lab stores kilobytes, so the storage line is zero to four decimals.",
+    "The risk is the tier minimums, not the price: archive 180 days, cold 90,",
+    "cool 30, charged in full even if the blob is deleted the next day."
+  ],
+  "region": "southcentralus",
+  "services": ["Storage"],
+
+  "acknowledged_patterns": {
+    "Storage::(Disk|Provisioned IOPS|Provisioned Throughput|Burst Enablement|Reservation per vCPU)": "MANAGED DISKS. This week declares no azurerm_managed_disk and no virtual machine; disk meters bill against a different resource type that is absent from the configuration.",
+    "Storage::SSH File Transfer Protocol": "SFTP requires a hierarchical namespace. is_hns_enabled is left at its default of false on azurerm_storage_account, and SFTP additionally has to be turned on explicitly.",
+    "Storage::Named Encryption Scopes": "No azurerm_storage_encryption_scope resource exists in this week, and default_encryption_scope is not set on the account or any container.",
+    "Storage::(Device|Server|Shipping|Handling)": "DATA BOX. A physical appliance that has to be ordered through a separate workflow; nothing in this week can cause one to ship.",
+    "Storage::Storage Tasks Task Execution": "No azurerm_storage_task resource is declared. Storage Tasks are a separate ARM resource, not a property of the account.",
+    "Storage::Turbo": "Turbo bandwidth and Turbo TPS are provisioned capacity on a premium account. account_tier is pinned to Standard, so the premium performance options cannot be selected."
+  },
+
+  "acknowledged": {
+    "Account Enabled": "NOT USED, AND THE ONE TO WATCH. 20.00 per MONTH, product General Block Blob v2, sku Turbo LRS. It bills for the account EXISTING, not for anything stored. Unreachable here because Turbo is a premium block blob performance tier and account_tier is pinned to Standard with account_kind StorageV2.",
+    "Public Endpoint Standard Hour Enabled": "NOT USED. 0.084 per HOUR -- about 61 a month -- product Blob Features. A per-hour charge on a blob account, which is the shape this lab has been caught by before. It is an opt-in Blob Features entitlement, not the ordinary public endpoint a default StorageV2 account exposes; nothing in this week enables it. RESIDUAL RISK: recorded in residual_risks below because the mechanism is an absent opt-in rather than a pinned argument.",
+    "Private Endpoint Premium Hour Enabled": "NOT USED. 0.60 per HOUR, about 438 a month, product Blob Features. This week declares no azurerm_private_endpoint and no private DNS zone group.",
+    "Standard Storage Account": "NOT USED. Product Storage Discovery, which is a separate ARM resource that indexes accounts. Nothing in this week creates one."
+  },
+
+  "predicted_cost": {
+    "_comment": "Stated BEFORE deployment so the invoice can contradict it.",
+    "bound": "kilobytes of block blob in the hot tier, a few hundred operations, and nothing that bills per hour or per month.",
+    "planned_window_hours": 3,
+    "per_day": {
+      "block_blob_hot_lrs": "0.0184 per GB per month on a few KB -- zero to four decimal places",
+      "operations": "0.00036 per 10,000; the lab performs a few hundred",
+      "flat_meters": "none. No disk, no Turbo, no Blob Features entitlement, no private endpoint."
+    },
+    "predicted_total_usd": "under 0.01 for the build day",
+    "if_left_running_30_days": "still under 0.01 for the data. The account only becomes expensive if somebody enables a Blob Features entitlement on it."
+  },
+
+  "residual_risks": [
+    "The teardown has a tail BY DESIGN. A locked immutability policy cannot be deleted, so the container, the account and the resource group survive until the retention period expires. At the one-day minimum that is one day of an account holding kilobytes, which costs nothing -- but the resources are real and the resource group is not empty.",
+    "Public Endpoint Standard Hour Enabled is acknowledged on the grounds that nothing in this week opts into it. That is an absence, not a pinned argument, so it is weaker than the other mechanisms here. The cost figure is read from the bill after the usage days close, and will catch it if that reasoning is wrong.",
+    "A lifecycle rule cannot delete a blob an immutability policy protects. The rule still evaluates and the delete action is still refused, silently, so data can keep billing in a tier it was supposed to have left. This week has a rule and a policy on the same account deliberately, to put that interaction on the page."
+  ]
+}
