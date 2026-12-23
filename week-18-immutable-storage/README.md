@@ -1,9 +1,12 @@
 # Week 18 — Storage that survives an auditor
 
 A blob is written, then locked. After that the subscription Owner cannot delete
-it, cannot overwrite it, and cannot shorten the period it is held for. The
-proof is a refusal, and the control is the same refusal failing to happen on a
-container that was never locked.
+it, cannot overwrite it, and cannot shorten the period it is held for.
+
+**Locking does not change what the policy does. It changes whether you can
+take the policy away.** That is not what this week set out to prove -- the
+control was built expecting an unlocked container to allow the delete, and it
+does not. Measured 2026-12-23.
 
 ## Cost note
 
@@ -39,24 +42,33 @@ the resource group cannot. `retention_days` defaults to **1**, which is Azure's
 minimum, so the tail is one day. `cleanup.sh` destroys what it can, names what
 it cannot, and is run again the next day.
 
-**Measured:** not yet deployed.
+**Measured:** not yet -- read after the usage days close, which is not before 2026-12-25.
 
 ## The claim, and what proves it
 
 **The claim.** Once the policy is locked, the subscription Owner cannot delete
 the data until the retention expires.
 
-A successful apply proves none of it. Three things do:
+A successful apply proves none of it. Measured 2026-12-23, 9 tests, 0 failures:
 
-| | |
+| Test | Result |
 | --- | --- |
-| the delete is refused | and the error names immutability, not permissions |
-| shortening the retention is refused | a locked policy extends, it never shrinks |
-| **both succeed on an unlocked container** | so the refusal came from locking, not from storage being awkward |
+| Delete the protected blob as Owner | **refused**, and the error names immutability |
+| Shorten the retention from 1 day to 0 | **refused** -- a locked policy extends, never shrinks |
+| Delete the blob in the UNLOCKED container | **refused too** |
+| Remove the unlocked POLICY, then delete | **both succeed** -- the escape an unlocked policy leaves |
+| Remove the locked POLICY | **refused** -- this is what locking buys |
+| Delete under a legal hold | **refused**, with no expiry date anywhere |
 
-The third is the one that matters. A blob that will not delete could be a
-permissions problem, a stale portal or a lease. Running the same command
-against a container that differs only in being unlocked removes all three.
+**The third row is the correction.** The control originally assumed an
+unlocked container would allow the delete. It does not: both locked and
+unlocked policies protect against deletes and overwrites, which Microsoft's
+own documentation says and which the figure notes for slot 04 already
+recorded. The difference locking makes is to the POLICY, not to the data --
+an unlocked policy can be deleted, and once it is gone so is the protection.
+
+So the honest control is row four against row five: remove the policy and the
+data becomes deletable; lock it and you cannot remove it.
 
 ## What it builds
 

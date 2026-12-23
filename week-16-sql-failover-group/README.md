@@ -23,13 +23,29 @@ Rates read from the retail price API on 2026-12-06:
 | Storage | $0.12 and $0.10 per GB/month, billed on actual allocation from a 10 GB floor |
 | Backup | LRS at $0.096/GB/month, chosen over the RA-GRS default at $0.24 |
 
-**Measured: $3.0880**, read from Cost Management on 2026-12-07 for a build
-window of roughly three hours, against **$2.41 predicted** before anything was
-created. Central US $1.7618, South Central US $1.3262, storage $0.0194 across
-both regions — 8 and 6 vCore-hours at $0.219192 each. The secondary's region
-billed more vCore-hours than the primary's despite existing for less wall
-clock; hour-boundary rounding is the likely explanation and the billing rows
-do not prove it, so it is recorded as unexplained.
+**Measured: $7.0652**, read 2026-12-23 after every usage day had closed,
+against **$2.41 predicted** before anything was created.
+
+| Resource group | Cost |
+| --- | --- |
+| `rg-sql-guardrail-probe-scus` | **$3.5310** |
+| `rg-sql-wk16-dev-scus-001` (primary) | $1.7683 |
+| `rg-sql-wk16-dev-cus-001` (secondary) | $1.7659 |
+| | **$7.0652** |
+
+**CORRECTED 2026-12-23. This README and the published post both said
+$3.0880.** That figure was read one day after teardown, before a second day of
+charges posted. Two things change with the real number:
+
+- **Half the week was the guardrail probe**, not the failover group. Proving
+  the guardrail across three request shapes cost more than the pair of
+  replicas it was protecting, and the original cost note did not mention it.
+- **The two replicas came out even**, $1.7683 against $1.7659. The earlier
+  reading showed the secondary billing more and recorded it as unexplained
+  hour-boundary rounding. That explanation is withdrawn: there was nothing to
+  explain, only a bill read too early.
+
+**Read the bill after every calendar day the deployment touched has closed.**
 
 **What runs continuously: nothing.** `scripts/cleanup.sh` destroys the week and
 then asks Azure, **in both regions**, what is left.

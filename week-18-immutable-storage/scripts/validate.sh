@@ -60,17 +60,51 @@ else
 fi
 
 echo
-echo "== 5. THE CONTROL: the same delete, unlocked container, SUCCEEDS"
-out=$(az storage blob delete --account-name "$SA" --auth-mode login \
-  --container-name unlocked --name evidence.txt 2>&1)
-if [ -z "$out" ]; then
-  ok "deleted -- so the refusals above came from locking, not from storage"
+# MEASURED 2026-12-23, and it corrected the week's claim.
+#
+# The first version of this control deleted the blob in the unlocked
+# container and expected it to succeed. It does not: an UNLOCKED policy
+# refuses deletes exactly like a locked one. Microsoft says so plainly --
+# "Both locked and unlocked policies protect against deletes and
+# overwrites" -- and the figure notes for slot 04 already said it.
+#
+# Locking does not change what the policy DOES. It changes whether you can
+# take the policy away. That is the real control, and it is test 6.
+echo "== 5. an unlocked policy refuses the delete TOO"
+out=$(az storage blob delete --account-name "$SA" --auth-mode login   --container-name unlocked --name evidence.txt 2>&1)
+if printf '%s' "$out" | grep -qi "immutab"; then
+  ok "refused -- protection is the policy's doing, not the lock's"
 else
-  bad "the control failed, so tests 3 and 4 prove nothing: $(printf '%s' "$out" | head -1)"
+  bad "the unlocked container allowed the delete, which contradicts the docs"
 fi
 
 echo
-echo "== 6. a legal hold refuses a delete with no expiry anywhere"
+echo "== 6. THE CONTROL: the unlocked policy can be REMOVED, and then the delete works"
+ue=$(az storage container immutability-policy show --account-name "$SA"      --container-name unlocked --query etag -o tsv | tr -d '\r')
+out=$(az storage container immutability-policy delete --account-name "$SA"   --container-name unlocked --resource-group "$RG" --if-match "$ue" 2>&1)
+if printf '%s' "$out" | grep -qiE "^ERROR"; then
+  bad "could not remove the unlocked policy: $(printf '%s' "$out" | head -1)"
+else
+  out=$(az storage blob delete --account-name "$SA" --auth-mode login     --container-name unlocked --name evidence.txt 2>&1)
+  if [ -z "$out" ]; then
+    ok "policy removed, then the blob deleted -- the escape an unlocked policy leaves"
+  else
+    bad "policy removed but the delete still failed: $(printf '%s' "$out" | head -1)"
+  fi
+fi
+
+echo
+echo "== 7. the LOCKED policy cannot be removed at all"
+le=$(az storage container immutability-policy show --account-name "$SA"      --container-name locked --query etag -o tsv | tr -d '\r')
+out=$(az storage container immutability-policy delete --account-name "$SA"   --container-name locked --resource-group "$RG" --if-match "$le" 2>&1)
+if printf '%s' "$out" | grep -qiE "error|lock|immutab|not allowed"; then
+  ok "refused -- this is what locking actually buys"
+else
+  bad "THE LOCKED POLICY WAS DELETED, which should be impossible"
+fi
+
+echo
+echo "== 8. a legal hold refuses a delete with no expiry anywhere"
 az storage container legal-hold set --account-name "$SA" \
   --container-name hold --tags week18 --resource-group "$RG" >/dev/null 2>&1
 tags=$(az storage container legal-hold show --account-name "$SA" \
@@ -84,7 +118,7 @@ else
 fi
 
 echo
-echo "== 7. Terraform cannot set a legal hold at all"
+echo "== 9. Terraform cannot set a legal hold at all"
 if grep -rq "legal_hold" terraform/*.tf 2>/dev/null; then
   bad "terraform claims to set a legal hold -- there is no such resource"
 else
