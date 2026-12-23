@@ -1,0 +1,24 @@
+{
+  "legend": [
+    "Archive after 90 days -- and archive carries a 180-day minimum charge",
+    "Delete after 365 days, which an immutability policy will refuse without telling anyone"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        1140,
+        805
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        1152,
+        890
+      ],
+      "arrow": "right"
+    }
+  ]
+}

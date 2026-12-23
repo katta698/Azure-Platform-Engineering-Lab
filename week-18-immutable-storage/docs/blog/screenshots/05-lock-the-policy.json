@@ -1,0 +1,24 @@
+{
+  "legend": [
+    "Azure's own warning: the container cannot be deleted, and the storage account cannot be deleted, until the retention period is over",
+    "It makes you type 'yes'. This is the only irreversible step in the week"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        2168,
+        1136
+      ],
+      "arrow": "left"
+    },
+    {
+      "n": 2,
+      "at": [
+        2608,
+        1382
+      ],
+      "arrow": "left"
+    }
+  ]
+}

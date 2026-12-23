@@ -1,0 +1,24 @@
+{
+  "legend": [
+    "One day -- Azure's minimum. The maximum is 146,000 days, which is 400 years",
+    "State Unlocked: this policy already refuses deletes, and it can still be removed"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        1458,
+        704
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        1968,
+        704
+      ],
+      "arrow": "right"
+    }
+  ]
+}

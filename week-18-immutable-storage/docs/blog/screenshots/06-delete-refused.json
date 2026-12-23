@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "Delete failed -- requested by the subscription Owner, the highest role on the subscription",
+    "The blob is still listed afterwards",
+    "43 B, unchanged. Nothing was removed and nothing was soft-deleted"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        918,
+        248
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        672,
+        587
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        1170,
+        632
+      ],
+      "arrow": "right"
+    }
+  ]
+}

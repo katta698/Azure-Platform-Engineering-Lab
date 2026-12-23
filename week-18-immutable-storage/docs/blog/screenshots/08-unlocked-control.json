@@ -1,0 +1,24 @@
+{
+  "legend": [
+    "The same policy, one day, but Unlocked",
+    "Delete is offered. This is the whole difference: an unlocked policy can be removed, and once it is gone so is the protection"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        1848,
+        704
+      ],
+      "arrow": "left"
+    },
+    {
+      "n": 2,
+      "at": [
+        2172,
+        877
+      ],
+      "arrow": "right"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "legend": [
+    "Retention interval reads Indefinite -- a legal hold has no expiry date anywhere",
+    "Enabled. It ends when a person clears it, not when a timer runs out"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        1476,
+        704
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        1944,
+        704
+      ],
+      "arrow": "right"
+    }
+  ]
+}

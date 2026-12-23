@@ -1,0 +1,24 @@
+{
+  "legend": [
+    "Blob versioning on -- immutability protects VERSIONS, so with this off an overwrite has nothing to protect",
+    "Version-level immutability is greyed out: it can only be enabled when the account is created"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        768,
+        752
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        902,
+        1141
+      ],
+      "arrow": "right"
+    }
+  ]
+}
