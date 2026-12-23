@@ -518,6 +518,14 @@ def main() -> None:
                          "across viewport sizes, so pin --width, --height and "
                          "--scale alongside it, and never aim one at a control "
                          "whose click cannot be undone.")
+    ap.add_argument("--list-controls", action="store_true",
+                    help="Print every clickable control in every frame -- tag, "
+                         "accessible name, title, class and box -- then exit "
+                         "without saving. For a control that answers to no "
+                         "text and no obvious selector: list them, read the "
+                         "real name, then click it with --click css=... . "
+                         "Guessing selectors against the portal costs a "
+                         "90-second round trip each time.")
     ap.add_argument("--click-text", action="append", default=[],
                     help="Click this text before capturing. Repeatable, and "
                          "clicked in order: portal menus nest, so reaching "
@@ -812,6 +820,41 @@ def main() -> None:
                             break
                     if not clicked:
                         sys.exit(f"REFUSING TO SAVE: could not find {wanted!r} to click.")
+
+                if args.list_controls:
+                    seen = 0
+                    for fi, frame in enumerate(frames(page)):
+                        try:
+                            rows = frame.evaluate("""() => {
+                              const sel = 'button, a, [role=button], [role=menuitem], [onclick]';
+                              return [...document.querySelectorAll(sel)].map(e => {
+                                const r = e.getBoundingClientRect();
+                                if (r.width < 4 || r.height < 4) return null;
+                                return {
+                                  tag: e.tagName.toLowerCase(),
+                                  name: (e.getAttribute('aria-label') || '').slice(0, 60),
+                                  title: (e.getAttribute('title') || '').slice(0, 40),
+                                  cls: (e.className && e.className.baseVal !== undefined
+                                        ? e.className.baseVal : (e.className || '')).toString().slice(0, 50),
+                                  text: (e.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 40),
+                                  x: Math.round(r.x + r.width / 2),
+                                  y: Math.round(r.y + r.height / 2)
+                                };
+                              }).filter(Boolean);
+                            }""")
+                        except Exception as exc:
+                            print("  frame %d: unreadable (%s)" % (fi, exc))
+                            continue
+                        if rows:
+                            print("  -- frame %d, %d control(s)" % (fi, len(rows)))
+                        for r in rows:
+                            seen += 1
+                            print("     %-7s (%4d,%4d) name=%-30r text=%-22r class=%r"
+                                  % (r["tag"], r["x"], r["y"], r["name"], r["text"], r["cls"]))
+                    print("")
+                    print("  %d control(s). Nothing saved." % seen)
+                    browser.close()
+                    return 0
 
                 if args.expand_tree:
                     expand_tree(page, args.expect)
