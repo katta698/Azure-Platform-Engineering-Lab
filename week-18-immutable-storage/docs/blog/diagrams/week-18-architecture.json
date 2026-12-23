@@ -1,0 +1,90 @@
+{
+  "title": "Week 18 — three containers, one blob each, differing only in what protects them",
+  "alt": "Architecture diagram. One Azure storage account, general purpose v2, locally redundant, with blob versioning on and shared access keys disabled. It holds three containers, each containing an identical one-kilobyte blob. The first carries a time-based retention policy of one day that has been locked, so neither the blob nor the policy can be deleted. The second carries the same one-day policy left unlocked, which refuses deletes just as the locked one does but can itself be deleted, and that is the escape locking removes. The third carries a legal hold, which has no expiry and ends only when a person clears it. A lifecycle management rule is attached to the account as a whole, moving blobs to cool after thirty days and archive after ninety and deleting them after a year; its delete action is silently refused on any blob a policy protects. A subscription Owner attacks all three containers from outside and every attempt is refused. Containers and lifecycle management have no official Azure icon, so they are drawn as named boxes rather than borrowing another product's mark.",
+  "width": 980,
+  "height": 460,
+  "groups": [
+    {
+      "id": "acct",
+      "style": "logical",
+      "label": "Storage account — versioning on, shared keys off",
+      "x": 300,
+      "y": 50,
+      "w": 650,
+      "h": 380
+    }
+  ],
+  "nodes": [
+    {
+      "id": "owner",
+      "label": "Subscription Owner",
+      "x": 150,
+      "y": 240,
+      "w": 160
+    },
+    {
+      "id": "sa",
+      "icon": "storage-account.svg",
+      "label": "stwk18devscus001",
+      "x": 420,
+      "y": 240,
+      "w": 170
+    },
+    {
+      "id": "locked",
+      "label": "locked — retention 1 day, LOCKED",
+      "x": 690,
+      "y": 130,
+      "w": 185
+    },
+    {
+      "id": "unlocked",
+      "label": "unlocked — retention 1 day, unlocked",
+      "x": 690,
+      "y": 250,
+      "w": 185
+    },
+    {
+      "id": "hold",
+      "label": "hold — legal hold, no expiry",
+      "x": 690,
+      "y": 370,
+      "w": 185
+    },
+    {
+      "id": "lifecycle",
+      "label": "Lifecycle rule — cool 30, archive 90, delete 365",
+      "x": 420,
+      "y": 370,
+      "w": 185
+    }
+  ],
+  "edges": [
+    {
+      "from": "owner",
+      "to": "sa",
+      "label": "delete × 3 · all refused",
+      "label_at": [
+        365,
+        210
+      ]
+    },
+    {
+      "from": "sa",
+      "to": "locked"
+    },
+    {
+      "from": "sa",
+      "to": "unlocked"
+    },
+    {
+      "from": "sa",
+      "to": "hold"
+    },
+    {
+      "from": "lifecycle",
+      "to": "sa",
+      "style": "dashed"
+    }
+  ]
+}
