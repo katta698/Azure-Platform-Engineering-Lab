@@ -508,6 +508,16 @@ def main() -> None:
                          "Week 16 lost two figures to text-only matching: the "
                          "failover dialog sits behind an unlabelled glyph and "
                          "the Activity Log behind a filter bar.")
+    ap.add_argument("--click-xy", action="append", default=[], metavar="X,Y",
+                    help="Click a CSS-pixel coordinate in the top document, "
+                         "before any --click. LAST RESORT, for a control with "
+                         "no text, no accessible name and no stable selector. "
+                         "Week 18's immutability row menu is one: three "
+                         "selector attempts hit the blade's own ellipsis, a "
+                         "nav link and the home page. A coordinate is brittle "
+                         "across viewport sizes, so pin --width, --height and "
+                         "--scale alongside it, and never aim one at a control "
+                         "whose click cannot be undone.")
     ap.add_argument("--click-text", action="append", default=[],
                     help="Click this text before capturing. Repeatable, and "
                          "clicked in order: portal menus nest, so reaching "
@@ -755,6 +765,18 @@ def main() -> None:
                 # opens on "Policies to remediate", so capturing it without a click
                 # yields a screenshot of the wrong tab that looks entirely plausible
                 # -- it is a real blade with real rows, just not the one asked for.
+                # Coordinates first: they address the page as rendered, so
+                # they have to happen before a click that changes the layout.
+                for spec in args.click_xy:
+                    try:
+                        x_s, _, y_s = spec.partition(",")
+                        x, y = float(x_s), float(y_s)
+                    except ValueError:
+                        sys.exit("  --click-xy wants X,Y in CSS pixels, got %r" % spec)
+                    page.mouse.click(x, y)
+                    page.wait_for_timeout(args.click_wait_ms)
+                    print("  clicked (%g, %g)" % (x, y))
+
                 for wanted in (args.click_text + args.click):
                     clicked = False
                     for frame in frames(page):

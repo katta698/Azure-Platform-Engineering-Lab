@@ -13,9 +13,16 @@ export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/.."
 WEEK="$(basename "$PWD")"
 REPO="$(cd ../ && pwd)"
+# MSYS_NO_PATHCONV=1 is needed so Azure resource IDs survive the trip to `az`,
+# and it also stops Git Bash rewriting /c/... on its way to a NATIVE binary.
+# Windows python then reads /c/Projects/... as C:\c\Projects\... and reports
+# the file missing. Native callers get the Windows spelling.
+REPO_WIN="$(cygpath -w "$REPO")"
 
 echo "== the price gate first"
-python "$REPO/scripts/price_check.py" "$WEEK" >/dev/null || {
+# price_check.py resolves its week argument against the CURRENT directory,
+# so it has to run from the repo root, not from inside the week.
+(cd "$REPO" && python "$REPO_WIN\scripts\price_check.py" "$WEEK") >/dev/null || {
   echo "PRICE GATE FAILED -- a flat meter is unacknowledged. Nothing deployed."
   exit 1
 }
@@ -55,7 +62,7 @@ terraform init -input=false -no-color >/dev/null || exit 1
 # wrong thing: `exec: "az": executable file not found in $PATH`, which reads
 # as a broken local toolchain. It is not -- the plan is running on
 # HashiCorp's agent, where az does not exist. Week 16 lost an hour to this.
-python "$REPO/scripts/hcp_workspace_local.py" azure-week-18-dev || {
+python "$REPO_WIN\scripts\hcp_workspace_local.py" azure-week-18-dev || {
   echo "  could not confirm the workspace runs LOCAL execution."
   exit 1
 }
