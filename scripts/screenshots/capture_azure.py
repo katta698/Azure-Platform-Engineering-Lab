@@ -786,6 +786,15 @@ def main() -> None:
                     print("  clicked (%g, %g)" % (x, y))
 
                 for wanted in (args.click_text + args.click):
+                    # xy= inside --click so a coordinate can FINISH a sequence.
+                    # --click-xy runs before every selector click, which is
+                    # wrong when the control only exists after two of them.
+                    if wanted.startswith("xy="):
+                        x_s, _, y_s = wanted[3:].partition(",")
+                        page.mouse.click(float(x_s), float(y_s))
+                        page.wait_for_timeout(args.click_wait_ms)
+                        print("  clicked (%s, %s)" % (x_s, y_s))
+                        continue
                     clicked = False
                     for frame in frames(page):
                         try:

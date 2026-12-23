@@ -1,0 +1,27 @@
+title: A locked policy extends. It never shrinks.
+subtitle: measured 2026-12-23 — the portal offers no shorten control at all, so the CLI is the only place the attempt can be made
+width: 1060
+---
+$ az storage container immutability-policy show \
+    --account-name stwk18devscus001 --container-name locked \
+    --query "{state:state,days:immutabilityPeriodSinceCreationInDays}"
+
+{
+  "days": 1,
+  "state": "Locked"
+}
+
+$ az storage container immutability-policy create \
+    --account-name stwk18devscus001 --container-name locked \
+    --resource-group rg-immutable-wk18-dev-scus-001 --period 0
+
+ERROR: (ContainerImmutabilityPolicyFailure) Operation not allowed on
+immutability policy with current state.
+Code: ContainerImmutabilityPolicyFailure
+Message: Operation not allowed on immutability policy with current state.
+
+# Extending is allowed -- "You can extend the retention period, but you
+# can't decrease it", Microsoft Learn, immutable-time-based-retention-policy
+# -overview, checked 2026-12-22. NOT tested here: extending would have
+# doubled this lab's teardown tail, and a figure should not claim a result
+# nobody ran.
