@@ -15,9 +15,13 @@ export MSYS_NO_PATHCONV=1
 cd "$(dirname "$0")/.."
 WEEK="$(basename "$PWD")"
 REPO="$(cd ../ && pwd)"
+# MSYS_NO_PATHCONV=1 keeps Azure resource IDs intact for `az`, and it also
+# stops Git Bash rewriting /c/... for a NATIVE binary. Windows python then
+# reads /c/Projects/... as C:\c\Projects\... and reports the file missing.
+REPO_WIN="$(cygpath -w "$REPO")"
 
 echo "== the price gate first"
-python "$REPO/scripts/price_check.py" "$WEEK" >/dev/null || {
+(cd "$REPO" && python "$REPO_WIN\scripts\price_check.py" "$WEEK") >/dev/null || {
   echo "PRICE GATE FAILED -- a flat meter is unacknowledged. Nothing deployed."
   exit 1
 }
